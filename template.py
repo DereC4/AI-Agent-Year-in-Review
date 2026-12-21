@@ -53,6 +53,8 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .quote{background:#0004;border-left:3px solid #1DB954;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.4;opacity:.92}
 .btn{position:relative;z-index:20;background:#fff;color:#000;border:0;padding:10px 16px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer}
 .btns{display:flex;gap:8px;margin-top:4px;align-items:center}
+.sw{display:flex;gap:6px;margin-left:auto;position:relative;z-index:20}
+.sw i{width:20px;height:20px;border-radius:50%;border:2px solid #fff6;cursor:pointer;display:block}
 .nav{position:absolute;inset:0;display:flex;z-index:10}
 .nav div{flex:1;cursor:pointer}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
@@ -146,7 +148,7 @@ const slides = [
      <div class="card"><b>$${D.api_cost}</b><small>Est. API value</small></div>
    </div>
    <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b> · ${D.streak}d streak</p>
-   <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="prt">Print card</button></div>`
+   <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="prt">Print card</button><div class="sw" id="sw"></div></div>`
 ];
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
 let ac, muted = true;
@@ -242,6 +244,13 @@ document.getElementById("copy").onclick = e => {
   setTimeout(() => e.target.textContent = "Copy summary", 1500);
 };
 document.getElementById("prt").onclick = e => { e.stopPropagation(); window.print(); };
+const themes = ["linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)","linear-gradient(155deg,#8b5cf6 0%,#121212 52%,#ec4899 100%)","linear-gradient(155deg,#f59e0b 0%,#121212 52%,#ef4444 100%)","linear-gradient(155deg,#06b6d4 0%,#121212 52%,#3b82f6 100%)"];
+themes.forEach((bg, k) => {
+  const dot = document.createElement("i");
+  dot.style.background = ["#1DB954","#8b5cf6","#f59e0b","#06b6d4"][k];
+  dot.onclick = e => { e.stopPropagation(); document.querySelector(".slide.g9").style.background = bg; };
+  document.getElementById("sw").appendChild(dot);
+});
 onkeydown = e => {
   if (e.key === "ArrowRight") show(idx + 1);
   if (e.key === "ArrowLeft") show(idx - 1);
