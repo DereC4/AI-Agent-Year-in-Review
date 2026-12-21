@@ -1,4 +1,4 @@
-import collections, datetime, getpass, glob, json, os, re, subprocess, adapters
+import collections, datetime, getpass, glob, json, os, re, sqlite3, subprocess, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 CLI_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
@@ -33,6 +33,21 @@ def _user_name():
         pass
     return getpass.getuser()
 
+def _varint_ts(meta):
+    if not meta or meta[0] != 0x0A or len(meta) < 4 or meta[2] != 0x08:
+        return None
+    i, ts, sh = 3, 0, 0
+    while i < len(meta):
+        b = meta[i]; i += 1
+        ts |= (b & 0x7F) << sh
+        if not (b & 0x80):
+            break
+        sh += 7
+    try:
+        return datetime.datetime.fromtimestamp(ts).astimezone() if 1.6e9 < ts < 2e9 else None
+    except Exception:
+        return None
+
 def _proj(path):
     parts = [p for p in re.split(r"[/\\]+", path.strip("\"'")) if p and ":" not in p]
     for marker in ("GitHub", "github", "scratch", "repos", "Projects", "dev", "src", "Desktop", "Documents"):
@@ -57,16 +72,43 @@ def collect(year=2026, zip_paths=(), anon=False):
     hours, weekdays = [0] * 24, [0] * 7
     longest, first_ever = (0, "Deep work session"), None
     ai_prompts, ai_sessions = collections.Counter({"Antigravity": 0}), {"Antigravity": set(os.path.basename(d) for d in y_dirs)}
+    day_ais = collections.defaultdict(set)
+    jsonl_sids = {os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(f)))) for f in files}
+    scanned_dbs = set()
     for b in (BRAIN, CLI_BRAIN, IDE_BRAIN):
         cdir = os.path.join(os.path.dirname(b), "conversations")
         for cf in glob.glob(os.path.join(cdir, "*.pb")) + glob.glob(os.path.join(cdir, "*.db")):
             dt = datetime.datetime.fromtimestamp(os.path.getmtime(cf))
             sid = os.path.splitext(os.path.basename(cf))[0]
-            if dt.year == year and sid not in ai_sessions["Antigravity"]:
+            if dt.year != year:
+                continue
+            if sid not in ai_sessions["Antigravity"]:
                 ai_sessions["Antigravity"].add(sid)
                 mtimes.append(dt)
                 months[dt.strftime("%b")] += 1
-    day_ais = collections.defaultdict(set)
+            if cf.endswith(".db") and sid not in jsonl_sids and sid not in scanned_dbs:
+                scanned_dbs.add(sid)
+                try:
+                    con = sqlite3.connect(f"file:{cf}?mode=ro", uri=True)
+                    rows_db = con.execute("SELECT step_type, metadata FROM steps ORDER BY idx").fetchall()
+                    con.close()
+                    db_steps = len(rows_db)
+                    for stype, meta in rows_db:
+                        sdt = _varint_ts(meta)
+                        if not sdt or sdt.year != year:
+                            continue
+                        hours[sdt.hour] += 1
+                        weekdays[sdt.weekday()] += 1
+                        dk = sdt.strftime("%Y-%m-%d")
+                        days[dk] += 1
+                        day_ais[dk].add("Antigravity")
+                        if stype == 14:
+                            prompts += 1
+                            ai_prompts["Antigravity"] += 1
+                    if db_steps > longest[0]:
+                        longest = (db_steps, f"Session {sid[:8]} ({dt.strftime('%b %d')})")
+                except Exception:
+                    pass
     for fp in files:
         steps, first_p, prev_dt = 0, "", None
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
