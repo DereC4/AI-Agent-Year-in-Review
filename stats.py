@@ -1,4 +1,4 @@
-import collections, datetime, glob, json, os, re, adapters
+import collections, datetime, getpass, glob, json, os, re, subprocess, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 CLI_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
@@ -7,6 +7,23 @@ SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|
 PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "gpt": (2.5, 10.0), "o1": (15.0, 60.0), "o3": (10.0, 40.0), "codex": (1.5, 6.0)}
 DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
 CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
+
+def _human_model(m):
+    if not m or m == "Antigravity":
+        return "Antigravity"
+    parts = m.split("-")
+    tiers = {"low": "(Low)", "medium": "(Medium)", "high": "(High)"}
+    out = [tiers.get(p, p.capitalize()) for p in parts if p != "tiered"]
+    return " ".join(out)
+
+def _user_name():
+    try:
+        n = subprocess.check_output(["git", "config", "user.name"], text=True, stderr=subprocess.DEVNULL).strip()
+        if n:
+            return n.split()[0]
+    except Exception:
+        pass
+    return getpass.getuser()
 
 def _proj(path):
     parts = [p for p in re.split(r"[/\\]+", path.strip("\"'")) if p and ":" not in p]
@@ -25,7 +42,7 @@ def collect(year=2026, zip_paths=(), anon=False):
     month_order = [datetime.date(year, m, 1).strftime("%b") for m in range(1, 13) if datetime.date(year, m, 1).strftime("%b") in months]
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
     files = [f for b in (BRAIN, CLI_BRAIN) for f in glob.glob(os.path.join(b, "*", ".system_generated", "logs", "transcript.jsonl"))]
-    prompts, responses, errors, subagents, media_cnt, swear_cnt = 0, 0, 0, 0, 0, 0
+    prompts, responses, errors, subagents, media_cnt, swear_cnt, lines_written, mcp_calls = 0, 0, 0, 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
     tok_in, tok_out, tok_cache = 0, 0, 0
     tools, days, words, phrases, exts, cmds, deleg, projs, skills, models, swears_by_day = (collections.Counter() for _ in range(11))
@@ -93,7 +110,7 @@ def collect(year=2026, zip_paths=(), anon=False):
                     tok_in += s.get("input_tokens") or 0
                     tok_out += s.get("output_tokens") or 0
                     tok_cache += s.get("cache_read_tokens") or 0
-                    models[s.get("model") or "Antigravity"] += 1
+                    models[_human_model(s.get("model") or "Antigravity")] += 1
                     low = txt.lower()
                     for p in ("done", "fixed", "got it", "let's", "absolutely"):
                         if p in low:
@@ -101,6 +118,8 @@ def collect(year=2026, zip_paths=(), anon=False):
                 for tc in s.get("tool_calls") or []:
                     n = tc.get("name") or "unknown"
                     tools[n] += 1
+                    if n.startswith("mcp_"):
+                        mcp_calls += 1
                     if n == "invoke_subagent":
                         subagents += 1
                     if n in ("invoke_subagent", "schedule", "manage_task", "swarm", "run_workflow"):
@@ -112,6 +131,8 @@ def collect(year=2026, zip_paths=(), anon=False):
                         except Exception:
                             args = {}
                     if n in ("edit_file", "write_file", "read_file"):
+                        if n in ("edit_file", "write_file"):
+                            lines_written += len((args.get("Content") or args.get("Replacement") or "").splitlines())
                         p = (args.get("Path") or args.get("path") or "").strip("\"'")
                         if "skills" in p.lower() and p.lower().endswith("skill.md"):
                             parts = re.split(r"[/\\]+", p)
@@ -180,6 +201,7 @@ def collect(year=2026, zip_paths=(), anon=False):
         pass
     return {
         "year": year,
+        "user": _user_name(),
         "anon": anon,
         "total_convos": sum(len(s) for s in ai_sessions.values()),
         "bg_sessions": sum(1 for d in y_dirs if not os.path.exists(os.path.join(d, ".system_generated", "logs", "transcript.jsonl"))),
@@ -212,6 +234,9 @@ def collect(year=2026, zip_paths=(), anon=False):
         "think_kb": round(think_c / 1024),
         "tokens_k": round(total_tok / 1000),
         "cache_m": round(tok_cache / 1_000_000, 1),
+        "cache_pct": round(100 * tok_cache / max(1, tok_in + tok_cache)),
+        "lines_written": lines_written,
+        "mcp_calls": mcp_calls,
         "api_cost": api_cost,
         "est_hours": round(active_mins / 60, 1),
         "hours": hours,
