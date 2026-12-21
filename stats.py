@@ -7,15 +7,17 @@ def collect(year=2026):
     dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
     y_dirs = [d for d in dirs if datetime.datetime.fromtimestamp(os.path.getmtime(d)).year == year]
     mtimes = [datetime.datetime.fromtimestamp(os.path.getmtime(d)) for d in y_dirs]
+    months = collections.Counter(dt.strftime("%b") for dt in mtimes)
+    month_order = [datetime.date(year, m, 1).strftime("%b") for m in range(1, 13) if datetime.date(year, m, 1).strftime("%b") in months]
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
     files = glob.glob(os.path.join(BRAIN, "*", ".system_generated", "logs", "transcript.jsonl"))
     prompts, responses, errors, tool_calls, subagents = 0, 0, 0, 0, 0
-    in_c, out_c, think_c = 0, 0, 0
-    tools, days, words, phrases, exts, cmds = (collections.Counter() for _ in range(6))
+    in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
+    tools, days, words, phrases, exts, cmds, deleg = (collections.Counter() for _ in range(7))
     hours, weekdays = [0] * 24, [0] * 7
-    longest = (0, "Deep work session")
+    longest, first_ever = (0, "Deep work session"), None
     for fp in files:
-        steps, first_p = 0, ""
+        steps, first_p, prev_dt = 0, "", None
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
             for line in f:
                 if not line.strip():
@@ -25,6 +27,7 @@ def collect(year=2026):
                 t, txt = s.get("type"), s.get("content") or ""
                 if s.get("status") == "ERROR":
                     errors += 1
+                dt = None
                 if ca := s.get("created_at"):
                     try:
                         dt = datetime.datetime.fromisoformat(ca.replace("Z", "+00:00")).astimezone()
@@ -33,6 +36,11 @@ def collect(year=2026):
                         hours[dt.hour] += 1
                         weekdays[dt.weekday()] += 1
                         days[dt.strftime("%Y-%m-%d")] += 1
+                        if prev_dt:
+                            gap = (dt - prev_dt).total_seconds() / 60
+                            if 0 < gap <= 15:
+                                active_mins += gap
+                        prev_dt = dt
                     except Exception:
                         pass
                 if t == "USER_INPUT":
@@ -40,8 +48,12 @@ def collect(year=2026):
                     m = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", txt, re.S)
                     clean = (m.group(1) if m else re.sub(r"<[^>]+>", " ", txt)).strip()
                     in_c += len(clean)
-                    if not first_p and clean:
-                        first_p = re.sub(r"\s+", " ", clean)[:72]
+                    if clean:
+                        snip = re.sub(r"\s+", " ", clean)[:72]
+                        if not first_p:
+                            first_p = snip
+                        if dt and (first_ever is None or dt < first_ever[0]):
+                            first_ever = (dt, snip)
                     for w in re.findall(r"[a-z]{3,}", clean.lower()):
                         if w not in STOP:
                             words[w] += 1
@@ -59,6 +71,8 @@ def collect(year=2026):
                     tool_calls += 1
                     if n == "invoke_subagent":
                         subagents += 1
+                    if n in ("invoke_subagent", "schedule", "manage_task", "swarm", "run_workflow"):
+                        deleg[n] += 1
                     args = tc.get("arguments") or tc.get("args") or {}
                     if isinstance(args, str):
                         try:
@@ -81,18 +95,22 @@ def collect(year=2026):
         cur = cur + 1 if (sorted_d[i] - sorted_d[i - 1]).days == 1 else 1
         streak = max(streak, cur)
     total_h = sum(hours) or 1
+    api_cost = round(((in_c / 4) * 3 + ((out_c + think_c) / 4) * 15) / 1_000_000, 2)
     return {
         "year": year,
         "total_convos": len(y_dirs),
         "transcript_convos": len(files),
         "artifacts": artifacts,
+        "months": [(m, months[m]) for m in month_order],
         "first_date": min(mtimes).strftime("%b %d") if mtimes else "N/A",
         "last_date": max(mtimes).strftime("%b %d") if mtimes else "N/A",
+        "first_prompt": (first_ever[0].strftime("%b %d"), first_ever[1]) if first_ever else ("N/A", ""),
         "prompts": prompts,
         "responses": responses,
         "tool_calls": tool_calls,
         "errors": errors,
         "subagents": subagents,
+        "delegations": deleg.most_common(4),
         "top_tools": tools.most_common(6),
         "top_exts": exts.most_common(6),
         "top_cmds": cmds.most_common(6),
@@ -100,6 +118,8 @@ def collect(year=2026):
         "out_kb": round(out_c / 1024),
         "think_kb": round(think_c / 1024),
         "tokens_k": round((in_c + out_c + think_c) / 4000),
+        "api_cost": api_cost,
+        "est_hours": round(active_mins / 60, 1),
         "hours": hours,
         "weekdays": weekdays,
         "peak_hour": hours.index(max(hours)),
