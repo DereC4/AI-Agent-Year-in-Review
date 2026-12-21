@@ -37,13 +37,14 @@ All parsing runs locally with no network requests:
 
 | Source | Path / Input |
 |---|---|
-| Antigravity (default) | `~/.gemini/antigravity/brain` & `~/.gemini/antigravity-cli/brain` |
+| Antigravity (default) | `~/.gemini/antigravity/brain`, `antigravity-cli`, `antigravity-ide` |
 | Claude Code (auto) | `$CLAUDE_CONFIG_DIR` or `~/.claude/projects/*/*.jsonl` |
-| Codex (auto) | `$CODEX_HOME` or `~/.codex/sessions/**/*.jsonl` |
-| Gemini CLI (auto) | `~/.gemini/tmp/*/chats/*.json` |
-| Cursor (auto) | `~/AppData/Roaming/Cursor/User/globalStorage/state.vscdb` |
-| OpenCode / Droid / Copilot / Hermes / Grok (auto) | `~/.local/share/opencode`, `~/.factory/sessions`, `~/.copilot`, `~/.hermes`, `Grok Bot` |
-| ChatGPT / Claude.ai | `--zip <export.zip>` (`conversations.json` read in-memory) |
+| Codex (auto) | `$CODEX_HOME` or `~/.codex/{sessions,archived_sessions}/**/*.jsonl` |
+| Gemini CLI (auto) | `$GEMINI_CLI_HOME/.gemini` or `~/.gemini/tmp/*/chats/*.json*` |
+| Cursor (auto) | `state.vscdb` (Win/Mac/Linux) & `~/.cursor/projects/*/agent-transcripts/**/*.jsonl` |
+| OpenCode (auto) | `$OPENCODE_DB`, `%LOCALAPPDATA%\opencode\opencode.db`, `~/.local/share/opencode` |
+| Droid / Copilot / Hermes / Grok (auto) | `~/.factory/sessions`, `~/.copilot/session-state/*/events.jsonl`, `~/.hermes`, `Grok Bot` |
+| ChatGPT / Claude.ai | `--zip <export.zip>` (`conversations.json` & split `conversations-*.json`) |
 
 Antigravity transcripts provide exact `model`, `input_tokens`, `output_tokens`, and `cache_read_tokens` counts alongside tool calls, lines written, and MCP calls. A daily step-count diary is cached in `~/.antigravity-wrapped-diary.json` so rotated logs are preserved across years.
 
