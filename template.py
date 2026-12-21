@@ -67,6 +67,8 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .nav div{flex:1;cursor:pointer}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
 canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.35;mix-blend-mode:screen}
+.slide{z-index:3}
 .g0{background:radial-gradient(circle at 20% 20%,#1DB954,#0d3b26 60%,#09090b)}
 .g1{background:radial-gradient(circle at 80% 15%,#0ea5e9,#0c4a6e 65%,#09090b)}
 .g2{background:radial-gradient(circle at 25% 75%,#a855f7,#3b0764 65%,#09090b)}
@@ -88,6 +90,7 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
 </head>
 <body>
 <div class="deck" id="deck">
+  <canvas id="gl"></canvas>
   <div class="bars" id="bars"></div>
   <div class="ctrl"><button id="thm" title="Theme (T)">🎨</button><button id="dash" title="Dashboard (D)">⊞</button><button id="mute" title="Sound (M)">🔊</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
   <canvas id="fx"></canvas>
@@ -359,6 +362,26 @@ onkeydown = e => {
   if (e.key.toLowerCase() === "d") deck.classList.toggle("dash");
 };
 show(0);
+(() => {
+  const c = document.getElementById("gl"), gl = c.getContext("webgl");
+  if (!gl) return;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform float t;uniform vec2 r;void main(){vec2 u=gl_FragCoord.xy/r;float v=sin(u.x*3.+t)+cos(u.y*3.-t*.7)+sin((u.x+u.y)*2.+t*.5);gl_FragColor=vec4(.1+.3*sin(v),.4+.3*cos(v),.5+.4*sin(v+1.),1.);}"));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const loop = ms => {
+    c.width = deck.clientWidth; c.height = deck.clientHeight; gl.viewport(0, 0, c.width, c.height);
+    gl.uniform1f(gl.getUniformLocation(pr, "t"), ms * .001);
+    gl.uniform2f(gl.getUniformLocation(pr, "r"), c.width, c.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
