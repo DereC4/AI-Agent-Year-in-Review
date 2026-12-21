@@ -63,12 +63,13 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;align-items:center}
 .sw{display:flex;gap:6px;margin-left:auto;position:relative;z-index:20}
 .sw i{width:20px;height:20px;border-radius:50%;border:2px solid #fff6;cursor:pointer;display:block}
-.nav{position:absolute;inset:0;display:flex;z-index:10}
+.nav{position:absolute;inset:0;display:flex;z-index:1}
 .nav div{flex:1;cursor:pointer}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
 canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
-canvas#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.35;mix-blend-mode:screen}
-.slide{z-index:3}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.28;mix-blend-mode:screen}
+.slide{z-index:2;pointer-events:none}
+.pack,.quiz,.qbtn,.btn,.sw,.sw i{pointer-events:auto}
 .g0{background:radial-gradient(circle at 20% 20%,#1DB954,#0d3b26 60%,#09090b)}
 .g1{background:radial-gradient(circle at 80% 15%,#0ea5e9,#0c4a6e 65%,#09090b)}
 .g2{background:radial-gradient(circle at 25% 75%,#a855f7,#3b0764 65%,#09090b)}
