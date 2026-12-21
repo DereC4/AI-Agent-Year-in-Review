@@ -41,12 +41,12 @@ All parsing runs locally with no network requests:
 | Claude Code (auto) | `$CLAUDE_CONFIG_DIR` or `~/.claude/projects/*/*.jsonl` |
 | Codex (auto) | `$CODEX_HOME` or `~/.codex/{sessions,archived_sessions}/**/*.jsonl` |
 | Gemini CLI (auto) | `$GEMINI_CLI_HOME/.gemini` or `~/.gemini/tmp/*/chats/*.json*` |
-| Cursor (auto) | `state.vscdb` (Win/Mac/Linux) & `~/.cursor/projects/*/agent-transcripts/**/*.jsonl` |
+| Cursor (auto) | `state.vscdb` (Win/Mac/Linux), `chats/*/*/store.db`, & `agent-transcripts/**/*.jsonl` |
 | OpenCode (auto) | `$OPENCODE_DB`, `%LOCALAPPDATA%\opencode\opencode.db`, `~/.local/share/opencode` |
 | Droid / Copilot / Hermes / Grok (auto) | `~/.factory/sessions`, `~/.copilot/session-state/*/events.jsonl`, `~/.hermes`, `Grok Bot` |
 | ChatGPT / Claude.ai | `--zip <export.zip>` (`conversations.json` & split `conversations-*.json`) |
 
-Antigravity transcripts provide exact `model`, `input_tokens`, `output_tokens`, and `cache_read_tokens` counts alongside tool calls, lines written, and MCP calls. A daily step-count diary is cached in `~/.antigravity-wrapped-diary.json` so rotated logs are preserved across years.
+Antigravity uses a 3-tier fallback deduplicated by UUID: `transcript.jsonl` (exact `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, tools, lines written, MCP calls) → `conversations/*.db` (read-only SQLite + varint timestamps for older sessions) → `conversations/*.pb` (legacy count/date). API value is summed per response by model tier including cached reads at 10% input rate. A daily step-count diary is cached in `~/.antigravity-wrapped-diary.json`.
 
 ## Controls
 
