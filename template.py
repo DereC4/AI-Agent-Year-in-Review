@@ -49,7 +49,7 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .card b{display:block;font-size:21px;font-weight:900}
 .card small{font-size:11px;opacity:.75}
 .pack{position:relative;height:150px;z-index:20;cursor:pointer}
-.pcard{position:absolute;inset:0;background:#0006;border:1px solid #fff3;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .28s,opacity .28s}
+.pcard{position:absolute;inset:0;background:linear-gradient(145deg,#1c1c24,#111116);border:1px solid #fff3;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px #0008;transition:transform .28s,opacity .28s}
 .quiz{display:flex;flex-direction:column;gap:8px;position:relative;z-index:20}
 .qbtn{background:#0005;border:1px solid #fff3;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:transform .18s,background .25s,border-color .25s}
 .qbtn:active{transform:scale(.97)}
