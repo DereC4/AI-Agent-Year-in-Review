@@ -1,0 +1,22 @@
+{
+  "as_of": "2026-12-21",
+  "source": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+  "models": {
+    "gemini-4-hydrogen": [1.5, 7.5, 0.075],
+    "gemini-4-carbon": [4.0, 20.0, 0.2],
+    "gemini-4-neon": [3.0, 15.0, 0.15],
+    "gemini-helium": [1.5, 7.5, 0.075],
+    "gemini-2.5-pro": [1.25, 10.0, 0.125],
+    "claude-sonnet-5-5": [2.0, 10.0, 0.1],
+    "claude-opus-5-5": [4.0, 20.0, 0.2],
+    "claude-sonnet-4-6": [3.0, 15.0, 0.3],
+    "claude-opus-4-1": [15.0, 75.0, 1.5],
+    "gpt": [2.5, 10.0, 1.25],
+    "o1": [15.0, 60.0, 7.5],
+    "o3": [10.0, 40.0, 5.0],
+    "codex": [1.5, 6.0, 0.15],
+    "opus": [4.0, 20.0, 0.2],
+    "claude": [2.0, 10.0, 0.1],
+    "gemini": [1.5, 7.5, 0.075]
+  }
+}

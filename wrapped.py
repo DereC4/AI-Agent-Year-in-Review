@@ -1,4 +1,4 @@
-import argparse, functools, http.server, json, os, shutil, socket, subprocess, sys, stats, template
+import argparse, datetime, functools, http.server, json, os, shutil, socket, subprocess, sys, urllib.request, stats, template
 
 p = argparse.ArgumentParser()
 p.add_argument("-o", "--out", default="wrapped.html")
@@ -10,7 +10,21 @@ p.add_argument("--json", action="store_true")
 p.add_argument("--cli", action="store_true")
 p.add_argument("--video", action="store_true")
 p.add_argument("--serve", type=int, nargs="?", const=8765)
+p.add_argument("--update-prices", action="store_true")
 a = p.parse_args()
+if a.update_prices:
+    url = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+    raw = json.loads(urllib.request.urlopen(url, timeout=15).read())
+    pf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
+    cur = json.load(open(pf, "r", encoding="utf-8"))
+    for k in list(cur["models"]):
+        hit = raw.get(k) or raw.get("gemini/" + k) or raw.get("anthropic." + k) or raw.get("vertex_ai/" + k)
+        if isinstance(hit, dict) and hit.get("input_cost_per_token"):
+            cur["models"][k] = [round(hit["input_cost_per_token"] * 1e6, 4), round((hit.get("output_cost_per_token") or 0) * 1e6, 4), round((hit.get("cache_read_input_token_cost") or 0) * 1e6, 4)]
+    cur["as_of"] = datetime.date.today().isoformat()
+    json.dump(cur, open(pf, "w", encoding="utf-8"), indent=2)
+    print(f"updated {pf} ({cur['as_of']})")
+    sys.exit(0)
 data = stats.collect(a.year, a.zip, a.anon)
 if a.json:
     print(json.dumps(data, indent=2))

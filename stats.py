@@ -8,13 +8,19 @@ SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|
 NOS = re.compile(r"\b(no|nope|stop|wtf|wrong|ugh|bruh)\b", re.I)
 SLANG = re.compile(r"\b(lgtm|ship it|bro|just|still broken|same error|try again|continue)\b", re.I)
 TOOL_FOLD = {"exec_command": "run_command", "run_terminal_cmd": "run_command", "bash": "run_command", "read": "read_file", "edit": "edit_file", "write": "write_file"}
-PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "gpt": (2.5, 10.0), "o1": (15.0, 60.0), "o3": (10.0, 40.0), "codex": (1.5, 6.0)}
+PRICES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prices.json")
+try:
+    PRICES = json.load(open(PRICES_FILE, "r", encoding="utf-8")).get("models", {})
+except Exception:
+    PRICES = {"gemini": [1.5, 7.5, 0.075], "claude": [2.0, 10.0, 0.1], "opus": [4.0, 20.0, 0.2]}
 DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
 CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
 
 def _rate(m):
-    ml = (m or "gemini").lower()
-    return next((v for k, v in PRICES.items() if k in ml), (3.0, 15.0))
+    ml = re.sub(r"(-tiered)?-(low|medium|high)$", "", (m or "gemini").lower())
+    if ml in PRICES:
+        return PRICES[ml]
+    return next((v for k, v in PRICES.items() if k in ml), [2.0, 10.0, 0.1])
 
 def _human_model(m):
     if not m or m == "Antigravity":
@@ -172,8 +178,8 @@ def collect(year=2026, zip_paths=(), anon=False):
                     tok_in += si
                     tok_out += so
                     tok_cache += sc
-                    ir, orr = _rate(s.get("model"))
-                    api_cost += (si * ir + so * orr + sc * ir * 0.1) / 1_000_000
+                    ir, orr, cr = _rate(s.get("model"))
+                    api_cost += (si * ir + so * orr + sc * cr) / 1_000_000
                     if dt:
                         day_toks[dt.strftime("%Y-%m-%d")] += (s.get("input_tokens") or 0) + (s.get("output_tokens") or 0)
                     models[_human_model(s.get("model") or "Antigravity")] += 1
@@ -237,7 +243,7 @@ def collect(year=2026, zip_paths=(), anon=False):
         else:
             responses += 1
             out_c += len(txt)
-            ir, orr = _rate(mdl)
+            ir, orr, _ = _rate(mdl)
             api_cost += ((len(txt) / 4) * orr) / 1_000_000
             if mdl:
                 models[_human_model(mdl)] += 1
