@@ -12,6 +12,10 @@ PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "g
 DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
 CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
 
+def _rate(m):
+    ml = (m or "gemini").lower()
+    return next((v for k, v in PRICES.items() if k in ml), (3.0, 15.0))
+
 def _human_model(m):
     if not m or m == "Antigravity":
         return "Antigravity"
@@ -47,7 +51,7 @@ def collect(year=2026, zip_paths=(), anon=False):
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
     files = [f for b in (BRAIN, CLI_BRAIN, IDE_BRAIN) for f in glob.glob(os.path.join(b, "*", ".system_generated", "logs", "transcript.jsonl"))]
     prompts, responses, errors, subagents, media_cnt, swear_cnt, no_cnt, slang_cnt, lines_written, mcp_calls = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-    in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
+    in_c, out_c, think_c, active_mins, api_cost = 0, 0, 0, 0.0, 0.0
     tok_in, tok_out, tok_cache = 0, 0, 0
     tools, days, day_toks, words, phrases, exts, cmds, deleg, projs, skills, models, swears_by_day = (collections.Counter() for _ in range(12))
     hours, weekdays = [0] * 24, [0] * 7
@@ -122,9 +126,12 @@ def collect(year=2026, zip_paths=(), anon=False):
                     responses += 1
                     out_c += len(txt)
                     think_c += len(s.get("thinking") or "")
-                    tok_in += s.get("input_tokens") or 0
-                    tok_out += s.get("output_tokens") or 0
-                    tok_cache += s.get("cache_read_tokens") or 0
+                    si, so, sc = s.get("input_tokens") or 0, s.get("output_tokens") or 0, s.get("cache_read_tokens") or 0
+                    tok_in += si
+                    tok_out += so
+                    tok_cache += sc
+                    ir, orr = _rate(s.get("model"))
+                    api_cost += (si * ir + so * orr + sc * ir * 0.1) / 1_000_000
                     if dt:
                         day_toks[dt.strftime("%Y-%m-%d")] += (s.get("input_tokens") or 0) + (s.get("output_tokens") or 0)
                     models[_human_model(s.get("model") or "Antigravity")] += 1
@@ -188,8 +195,10 @@ def collect(year=2026, zip_paths=(), anon=False):
         else:
             responses += 1
             out_c += len(txt)
+            ir, orr = _rate(mdl)
+            api_cost += ((len(txt) / 4) * orr) / 1_000_000
             if mdl:
-                models[mdl] += 1
+                models[_human_model(mdl)] += 1
     sorted_d = sorted(datetime.date.fromisoformat(d) for d in days)
     streak, cur = (1, 1) if sorted_d else (0, 0)
     for i in range(1, len(sorted_d)):
@@ -197,9 +206,7 @@ def collect(year=2026, zip_paths=(), anon=False):
         streak = max(streak, cur)
     total_h = sum(hours) or 1
     total_tok = (tok_in + tok_out) or round((in_c + out_c + think_c) / 4)
-    top_m = (models.most_common(1)[0][0] if models else "gemini").lower()
-    in_r, out_r = next((v for k, v in PRICES.items() if k in top_m), (3.0, 15.0))
-    api_cost = round(((tok_in or in_c / 4) * in_r + (tok_out or (out_c + think_c) / 4) * out_r) / 1_000_000, 2)
+    api_cost = round(api_cost or ((in_c / 4) * 1.25 + ((out_c + think_c) / 4) * 5.0) / 1_000_000, 2)
     by_ai = sorted([[ai, len(sids), ai_prompts[ai]] for ai, sids in ai_sessions.items()], key=lambda x: x[1] + x[2], reverse=True)
     tool_calls = sum(tools.values())
     domains = sorted([[d, sum(words[k] for k in ks)] for d, ks in DOMAINS.items()], key=lambda x: x[1], reverse=True)
