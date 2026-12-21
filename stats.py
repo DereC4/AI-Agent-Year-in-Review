@@ -4,6 +4,9 @@ BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 CLI_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
 STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
 SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|annoying|bruh)\b", re.I)
+NOS = re.compile(r"\b(no|nope|stop|wtf|wrong|ugh|bruh)\b", re.I)
+SLANG = re.compile(r"\b(lgtm|ship it|bro|just|still broken|same error|try again|continue)\b", re.I)
+TOOL_FOLD = {"exec_command": "run_command", "run_terminal_cmd": "run_command", "bash": "run_command", "read": "read_file", "edit": "edit_file", "write": "write_file"}
 PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "gpt": (2.5, 10.0), "o1": (15.0, 60.0), "o3": (10.0, 40.0), "codex": (1.5, 6.0)}
 DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
 CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
@@ -42,10 +45,10 @@ def collect(year=2026, zip_paths=(), anon=False):
     month_order = [datetime.date(year, m, 1).strftime("%b") for m in range(1, 13) if datetime.date(year, m, 1).strftime("%b") in months]
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
     files = [f for b in (BRAIN, CLI_BRAIN) for f in glob.glob(os.path.join(b, "*", ".system_generated", "logs", "transcript.jsonl"))]
-    prompts, responses, errors, subagents, media_cnt, swear_cnt, lines_written, mcp_calls = 0, 0, 0, 0, 0, 0, 0, 0
+    prompts, responses, errors, subagents, media_cnt, swear_cnt, no_cnt, slang_cnt, lines_written, mcp_calls = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
     tok_in, tok_out, tok_cache = 0, 0, 0
-    tools, days, words, phrases, exts, cmds, deleg, projs, skills, models, swears_by_day = (collections.Counter() for _ in range(11))
+    tools, days, day_toks, words, phrases, exts, cmds, deleg, projs, skills, models, swears_by_day = (collections.Counter() for _ in range(12))
     hours, weekdays = [0] * 24, [0] * 7
     longest, first_ever = (0, "Deep work session"), None
     ai_prompts, ai_sessions = collections.Counter({"Antigravity": 0}), {"Antigravity": set(os.path.basename(d) for d in y_dirs)}
@@ -88,6 +91,8 @@ def collect(year=2026, zip_paths=(), anon=False):
                     clean = (m.group(1) if m else re.sub(r"<[^>]+>", " ", txt)).strip()
                     in_c += len(clean)
                     sw = len(SWEARS.findall(clean))
+                    no_cnt += len(NOS.findall(clean))
+                    slang_cnt += len(SLANG.findall(clean))
                     if sw:
                         swear_cnt += sw
                         if dt:
@@ -110,13 +115,16 @@ def collect(year=2026, zip_paths=(), anon=False):
                     tok_in += s.get("input_tokens") or 0
                     tok_out += s.get("output_tokens") or 0
                     tok_cache += s.get("cache_read_tokens") or 0
+                    if dt:
+                        day_toks[dt.strftime("%Y-%m-%d")] += (s.get("input_tokens") or 0) + (s.get("output_tokens") or 0)
                     models[_human_model(s.get("model") or "Antigravity")] += 1
                     low = txt.lower()
                     for p in ("done", "fixed", "got it", "let's", "absolutely"):
                         if p in low:
                             phrases[p] += 1
                 for tc in s.get("tool_calls") or []:
-                    n = tc.get("name") or "unknown"
+                    raw_n = tc.get("name") or "unknown"
+                    n = TOOL_FOLD.get(raw_n, raw_n)
                     tools[n] += 1
                     if n.startswith("mcp_"):
                         mcp_calls += 1
@@ -220,6 +228,9 @@ def collect(year=2026, zip_paths=(), anon=False):
         "subagents": subagents,
         "media_cnt": media_cnt,
         "swear_cnt": swear_cnt,
+        "no_cnt": no_cnt,
+        "slang_cnt": slang_cnt,
+        "daily_toks": sorted(day_toks.items()),
         "swears_by_day": sorted(swears_by_day.items()),
         "delegations": deleg.most_common(4),
         "top_tools": tools.most_common(6),
