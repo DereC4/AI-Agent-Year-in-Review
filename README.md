@@ -24,6 +24,12 @@ python wrapped.py
 | `--json` | off | Print summary JSON to stdout instead of generating HTML |
 | `--cli` | off | Print an ANSI-colored slideshow directly in the terminal |
 | `--video` | off | Render `wrapped.mp4` via `ffmpeg` if installed |
+| `--serve [port]` | `8765` | Serve `wrapped.html` over your local LAN for mobile viewing |
+
+### URL Query Flags
+
+- `?mute=1` — start with audio muted
+- `?demo=1` — preview the deck with sample demo data
 
 ## Data Sources
 
@@ -31,19 +37,19 @@ All parsing runs locally with no network requests:
 
 | Source | Path / Input |
 |---|---|
-| Antigravity (default) | `~/.gemini/antigravity/brain` |
+| Antigravity (default) | `~/.gemini/antigravity/brain` & `~/.gemini/antigravity-cli/brain` |
 | Claude Code (auto) | `$CLAUDE_CONFIG_DIR` or `~/.claude/projects/*/*.jsonl` |
 | Codex (auto) | `$CODEX_HOME` or `~/.codex/sessions/**/*.jsonl` |
 | Gemini CLI (auto) | `~/.gemini/tmp/*/chats/*.json` |
 | Cursor (auto) | `~/AppData/Roaming/Cursor/User/globalStorage/state.vscdb` |
-| OpenCode / Droid / Copilot (auto) | `~/.local/share/opencode`, `~/.factory/sessions`, `~/.copilot` |
+| OpenCode / Droid / Copilot / Hermes / Grok (auto) | `~/.local/share/opencode`, `~/.factory/sessions`, `~/.copilot`, `~/.hermes`, `Grok Bot` |
 | ChatGPT / Claude.ai | `--zip <export.zip>` (`conversations.json` read in-memory) |
 
-A daily step-count diary is also cached in `~/.antigravity-wrapped-diary.json` so rotated logs are preserved across years.
+Antigravity transcripts provide exact `model`, `input_tokens`, `output_tokens`, and `cache_read_tokens` counts alongside tool calls, lines written, and MCP calls. A daily step-count diary is cached in `~/.antigravity-wrapped-diary.json` so rotated logs are preserved across years.
 
 ## Controls
 
-- **Navigate:** Click left/right side of the card, or `ArrowLeft` / `ArrowRight`
+- **Navigate:** Click left/right side of the card, swipe left/right on touch screens, or press `ArrowLeft` / `ArrowRight`
 - **Pause / Resume:** `Space`, `P`, `❚❚`, or press-and-hold on the card
 - **Audio:** `M` or `🔊` (Web Audio synth chime, unmuted by default)
 - **Theme:** `T`, `🎨`, or the 4 color dots (switches the entire deck palette)
@@ -52,7 +58,7 @@ A daily step-count diary is also cached in `~/.antigravity-wrapped-diary.json` s
 
 ## Project Structure
 
-- `wrapped.py` — CLI entry point (`HTML`, `--cli`, `--json`, `--video`)
-- `stats.py` — Brain scanner, transcript parser, projects/skills/domains/diary aggregation
-- `adapters.py` — Normalized readers for Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Droid, Copilot, and export zips
+- `wrapped.py` — CLI entry point (`HTML`, `--cli`, `--json`, `--video`, `--serve`)
+- `stats.py` — Brain scanner, transcript parser, models/tokens/projects/skills/domains/diary aggregation
+- `adapters.py` — Normalized readers for Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Droid, Copilot, Hermes, Grok, and export zips
 - `template.py` — Self-contained HTML/CSS/JS story & dashboard renderer
