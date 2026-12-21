@@ -148,7 +148,7 @@ const slides = [
      <div class="card"><b>$${D.api_cost}</b><small>Est. API value</small></div>
    </div>
    <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b> · ${D.streak}d streak</p>
-   <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="prt">Print card</button><div class="sw" id="sw"></div></div>`
+   <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="png">Save PNG</button><button class="btn" id="prt">Print</button><div class="sw" id="sw"></div></div>`
 ];
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
 let ac, muted = true;
@@ -244,13 +244,37 @@ document.getElementById("copy").onclick = e => {
   setTimeout(() => e.target.textContent = "Copy summary", 1500);
 };
 document.getElementById("prt").onclick = e => { e.stopPropagation(); window.print(); };
-const themes = ["linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)","linear-gradient(155deg,#8b5cf6 0%,#121212 52%,#ec4899 100%)","linear-gradient(155deg,#f59e0b 0%,#121212 52%,#ef4444 100%)","linear-gradient(155deg,#06b6d4 0%,#121212 52%,#3b82f6 100%)"];
-themes.forEach((bg, k) => {
+let themeIdx = 0;
+const cols = [["#1DB954","#8b5cf6"],["#8b5cf6","#ec4899"],["#f59e0b","#ef4444"],["#06b6d4","#3b82f6"]];
+cols.forEach(([c1,c2], k) => {
   const dot = document.createElement("i");
-  dot.style.background = ["#1DB954","#8b5cf6","#f59e0b","#06b6d4"][k];
-  dot.onclick = e => { e.stopPropagation(); document.querySelector(".slide.g9").style.background = bg; };
+  dot.style.background = c1;
+  dot.onclick = e => { e.stopPropagation(); themeIdx = k; document.querySelector(".slide.g9").style.background = `linear-gradient(155deg,${c1} 0%,#121212 50%,${c2} 100%)`; };
   document.getElementById("sw").appendChild(dot);
 });
+document.getElementById("png").onclick = e => {
+  e.stopPropagation();
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
+  const x = cv.getContext("2d"), [c1, c2] = cols[themeIdx];
+  const g = x.createLinearGradient(0, 0, 1080, 1920);
+  g.addColorStop(0, c1); g.addColorStop(.5, "#121212"); g.addColorStop(1, c2);
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = "rgba(255,255,255,.75)"; x.font = "700 32px system-ui"; x.fillText(`${D.year} ARCHETYPE`, 90, 340);
+  x.fillStyle = "#fff"; x.font = "900 104px system-ui";
+  persona.split(" ").forEach((w, i) => x.fillText(w, 90, 460 + i * 114));
+  const cards = [[fmt(D.total_convos),"Conversations"],[fmt(D.prompts),"Prompts"],[fmt(D.tool_calls),"Tool calls"],["$" + D.api_cost,"Est. API value"]];
+  cards.forEach(([v, lbl], i) => {
+    const cx = 90 + (i % 2) * 465, cy = 760 + Math.floor(i / 2) * 250;
+    x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.roundRect(cx, cy, 435, 220, 32); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.2)"; x.lineWidth = 3; x.stroke();
+    x.fillStyle = "#fff"; x.font = "900 68px system-ui"; x.fillText(v, cx + 36, cy + 115);
+    x.fillStyle = "rgba(255,255,255,.75)"; x.font = "600 30px system-ui"; x.fillText(lbl, cx + 36, cy + 170);
+  });
+  x.fillStyle = "rgba(255,255,255,.9)"; x.font = "600 36px system-ui";
+  x.fillText(`Top tool: ${D.top_tools[0]?.[0] || "N/A"}  ·  Top ext: ${D.top_exts[0]?.[0] || "N/A"}  ·  ${D.streak}d streak`, 90, 1340);
+  x.fillStyle = "rgba(255,255,255,.5)"; x.font = "700 28px system-ui"; x.fillText("ANTIGRAVITY WRAPPED", 90, 1800);
+  const a = document.createElement("a"); a.download = `antigravity-wrapped-${D.year}.png`; a.href = cv.toDataURL("image/png"); a.click();
+};
 onkeydown = e => {
   if (e.key === "ArrowRight") show(idx + 1);
   if (e.key === "ArrowLeft") show(idx - 1);
