@@ -10,107 +10,189 @@ HTML = """<!DOCTYPE html>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#09090b;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;display:grid;place-items:center;overflow:hidden;user-select:none}
 .deck{position:relative;width:min(420px,100vw);height:min(760px,100vh);border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #000a;background:#111}
-.bars{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:5px;z-index:10}
+.bars{position:absolute;top:14px;left:14px;right:48px;display:flex;gap:5px;z-index:20}
 .bar{flex:1;height:3px;background:#fff3;border-radius:2px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff;transition:width .25s}
+.bar i{display:block;height:100%;width:0;background:#fff}
 .bar.done i{width:100%}
-.bar.on i{width:100%}
-.slide{position:absolute;inset:0;padding:48px 28px 32px;display:none;flex-direction:column;justify-content:center;gap:18px;animation:in .35s ease}
+.bar.on i{animation:prog 6s linear forwards}
+.deck.paused .bar.on i{animation-play-state:paused}
+@keyframes prog{from{width:0}to{width:100%}}
+.pause{position:absolute;top:8px;right:12px;z-index:20;background:#0005;border:1px solid #fff3;color:#fff;width:26px;height:26px;border-radius:50%;font-size:10px;cursor:pointer;display:grid;place-items:center}
+.slide{position:absolute;inset:0;padding:52px 26px 34px;display:none;flex-direction:column;justify-content:center;gap:14px;animation:in .35s ease}
 .slide.on{display:flex}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.tag{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.78;font-weight:700}
-h1{font-size:44px;line-height:1.04;font-weight:900;letter-spacing:-.03em}
-h2{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.big{font-size:68px;font-weight:900;line-height:1;letter-spacing:-.04em}
-.sub{font-size:16px;line-height:1.45;opacity:.88}
-.list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-.row{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
-.row span:first-child{width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.track{flex:1;height:10px;background:#fff2;border-radius:99px;overflow:hidden}
+.tag{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.78;font-weight:700}
+h1{font-size:40px;line-height:1.04;font-weight:900;letter-spacing:-.03em}
+h2{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.big{font-size:64px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.sub{font-size:15px;line-height:1.45;opacity:.88}
+.list{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.row span:first-child{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;height:9px;background:#fff2;border-radius:99px;overflow:hidden}
 .fill{height:100%;background:#fff;border-radius:99px}
-.hrs{display:flex;align-items:flex-end;gap:3px;height:110px;padding-top:10px}
-.hrs div{flex:1;background:#fff4;border-radius:3px 3px 0 0;min-height:4px}
-.hrs div.pk{background:#1DB954}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:#fff2;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#0004;border:1px solid #fff2;border-radius:14px;padding:14px}
-.card b{display:block;font-size:24px;font-weight:900}
-.card small{font-size:12px;opacity:.75}
-.nav{position:absolute;inset:0;display:flex;z-index:5}
+.hrs{display:flex;align-items:flex-end;gap:3px;height:86px;padding-top:6px}
+.hrs div,.wk div{flex:1;background:#fff4;border-radius:3px 3px 0 0;min-height:4px}
+.hrs div.pk,.wk div.pk{background:#1DB954}
+.wk{display:flex;align-items:flex-end;gap:6px;height:44px}
+.wk-lbl{display:flex;gap:6px;font-size:10px;opacity:.65;text-align:center}
+.wk-lbl span{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#fff2;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.card{background:#0004;border:1px solid #fff2;border-radius:14px;padding:12px}
+.card b{display:block;font-size:22px;font-weight:900}
+.card small{font-size:11px;opacity:.75}
+.btn{position:relative;z-index:20;align-self:flex-start;background:#fff;color:#000;border:0;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer;margin-top:4px}
+.nav{position:absolute;inset:0;display:flex;z-index:10}
 .nav div{flex:1;cursor:pointer}
-.hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:6;pointer-events:none}
+.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
+canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g0{background:radial-gradient(circle at 20% 20%,#1DB954,#0d3b26 60%,#09090b)}
-.g1{background:radial-gradient(circle at 80% 15%,#8b5cf6,#3b0764 65%,#09090b)}
-.g2{background:radial-gradient(circle at 20% 80%,#ec4899,#500724 65%,#09090b)}
-.g3{background:radial-gradient(circle at 80% 75%,#f59e0b,#451a03 65%,#09090b)}
-.g4{background:radial-gradient(circle at 30% 30%,#06b6d4,#083344 65%,#09090b)}
-.g5{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
+.g1{background:radial-gradient(circle at 80% 15%,#6366f1,#1e1b4b 65%,#09090b)}
+.g2{background:radial-gradient(circle at 20% 80%,#8b5cf6,#3b0764 65%,#09090b)}
+.g3{background:radial-gradient(circle at 80% 25%,#ec4899,#500724 65%,#09090b)}
+.g4{background:radial-gradient(circle at 80% 75%,#f59e0b,#451a03 65%,#09090b)}
+.g5{background:radial-gradient(circle at 30% 30%,#06b6d4,#083344 65%,#09090b)}
+.g6{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
 </style>
 </head>
 <body>
 <div class="deck" id="deck">
   <div class="bars" id="bars"></div>
+  <button class="pause" id="pause" title="Pause / Play">❚❚</button>
+  <canvas id="fx"></canvas>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
-  <div class="hint">Click left / right or use arrow keys</div>
+  <div class="hint">Click left / right · Space to pause</div>
 </div>
 <script>
 const D = {{DATA}};
 const fmt = n => Number(n).toLocaleString();
 const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
-const maxTool = Math.max(1, ...(D.top_tools[0] ? [D.top_tools[0][1]] : [1]));
+const maxTool = Math.max(1, D.top_tools[0]?.[1] || 1);
+const maxExt = Math.max(1, D.top_exts[0]?.[1] || 1);
 const maxHr = Math.max(1, ...D.hours);
+const maxWk = Math.max(1, ...D.weekdays);
+const pkWk = D.weekdays.indexOf(maxWk);
+const wDays = ["M","T","W","T","F","S","S"];
 const persona = D.night_pct >= 20 ? "Night-Owl Modsmith" : "Daylight Builder";
 const slides = [
   `<div class="tag">Antigravity Wrapped · ${D.year}</div>
    <h1>Your year in the agent seat.</h1>
-   <div class="big">${fmt(D.total_convos)}</div>
-   <p class="sub">conversations from <b>${D.first_date}</b> to <b>${D.last_date}</b>, with ${fmt(D.transcript_convos)} full transcripts logged.</p>`,
-  `<div class="tag">By the numbers</div>
-   <div class="big">${fmt(D.tool_calls)}</div>
-   <h2>tool calls executed</h2>
+   <div class="big" data-n="${D.total_convos}">0</div>
+   <p class="sub">conversations from <b>${D.first_date}</b> to <b>${D.last_date}</b> · <b>${D.streak}-day</b> logged streak.</p>`,
+  `<div class="tag">Agent brainpower</div>
+   <div class="big" data-n="${D.tokens_k}" data-suf="K">0</div>
+   <h2>estimated tokens processed</h2>
    <div class="grid">
-     <div class="card"><b>${fmt(D.prompts)}</b><small>Your prompts</small></div>
-     <div class="card"><b>${fmt(D.responses)}</b><small>Agent turns</small></div>
-     <div class="card"><b>${fmt(D.artifacts)}</b><small>Artifacts built</small></div>
-     <div class="card"><b>${fmt(D.subagents)}</b><small>Subagents spawned</small></div>
+     <div class="card"><b>${D.in_kb} KB</b><small>Your prompts</small></div>
+     <div class="card"><b>${D.out_kb} KB</b><small>Agent replies</small></div>
+     <div class="card"><b>${D.think_kb} KB</b><small>Hidden reasoning</small></div>
+     <div class="card"><b>${D.subagents}</b><small>Subagents spawned</small></div>
    </div>`,
   `<div class="tag">Top toolkit</div>
-   <h2>What you reached for most</h2>
+   <h2>${fmt(D.tool_calls)} tool calls</h2>
    <div class="list">${D.top_tools.map(([k,v]) => `<div class="row"><span>${k}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxTool)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>`,
+  `<div class="tag">Language & terminal DNA</div>
+   <h2>What you built & ran</h2>
+   <div class="list">${D.top_exts.map(([k,v]) => `<div class="row"><span>${k}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxExt)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>
+   <div class="chips">${D.top_cmds.map(([c,v]) => `<span class="chip">${c} · ${v}</span>`).join("")}</div>`,
   `<div class="tag">Clock & grind</div>
-   <h2>Peak hour: ${hr(D.peak_hour)}</h2>
+   <h2>Peak: ${hr(D.peak_hour)} · ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][pkWk]}</h2>
    <div class="hrs">${D.hours.map((v,i) => `<div class="${i===D.peak_hour?"pk":""}" style="height:${Math.max(5,Math.round(100*v/maxHr))}%" title="${hr(i)}: ${v}"></div>`).join("")}</div>
-   <p class="sub"><b>${D.night_pct}%</b> of your activity happened between midnight and 5 AM. Biggest day: <b>${D.top_day[0]}</b> (${fmt(D.top_day[1])} steps).</p>`,
+   <div class="wk">${D.weekdays.map((v,i) => `<div class="${i===pkWk?"pk":""}" style="height:${Math.max(8,Math.round(100*v/maxWk))}%"></div>`).join("")}</div>
+   <div class="wk-lbl">${wDays.map(d => `<span>${d}</span>`).join("")}</div>
+   <p class="sub"><b>${D.night_pct}%</b> between 12–5 AM · Top day: <b>${D.top_day[0]}</b> (${fmt(D.top_day[1])})</p>`,
   `<div class="tag">Lore & obsessions</div>
    <h2>Longest run: ${fmt(D.longest[0])} steps</h2>
    <p class="sub">"${D.longest[1].replace(/</g,"&lt;")}"</p>
    <div class="chips">${D.top_words.map(([w,c]) => `<span class="chip">${w} · ${c}</span>`).join("")}</div>
-   <p class="sub">Agent catchphrases: ${D.phrases.map(([p,c]) => `"${p}" (${c}×)`).join(" · ")}</p>`,
+   <p class="sub">Catchphrases: ${D.phrases.map(([p,c]) => `"${p}" (${c}×)`).join(" · ")}</p>`,
   `<div class="tag">2026 Archetype</div>
    <h1>${persona}</h1>
    <div class="grid">
      <div class="card"><b>${fmt(D.total_convos)}</b><small>Conversations</small></div>
      <div class="card"><b>${fmt(D.prompts)}</b><small>Prompts</small></div>
      <div class="card"><b>${fmt(D.tool_calls)}</b><small>Tool calls</small></div>
-     <div class="card"><b>${D.active_days}d</b><small>Logged streak days</small></div>
+     <div class="card"><b>${D.streak}d</b><small>Longest streak</small></div>
    </div>
-   <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Errors survived: <b>${fmt(D.errors)}</b></p>`
+   <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b></p>
+   <button class="btn" id="copy">Copy summary</button>`
 ];
-const deck = document.getElementById("deck"), bars = document.getElementById("bars");
+const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause");
 slides.forEach((h, i) => {
   const b = document.createElement("div"); b.className = "bar"; b.innerHTML = "<i></i>"; bars.appendChild(b);
   const s = document.createElement("div"); s.className = `slide g${i}`; s.innerHTML = h; deck.appendChild(s);
 });
-let idx = 0;
+let idx = 0, paused = false, timer;
+const resetTimer = () => {
+  clearTimeout(timer);
+  if (!paused && idx < slides.length - 1) timer = setTimeout(() => show(idx + 1), 6000);
+};
+const countUp = el => {
+  const target = +el.dataset.n, suf = el.dataset.suf || "", t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / 550);
+    el.textContent = fmt(Math.round(target * (1 - (1 - p) ** 3))) + suf;
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+const burst = () => {
+  const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
+  cv.width = deck.clientWidth; cv.height = deck.clientHeight;
+  const pts = Array.from({length: 55}, () => ({
+    x: cv.width / 2, y: cv.height * .45,
+    vx: (Math.random() - .5) * 9, vy: (Math.random() - .8) * 9,
+    c: ["#1DB954","#8b5cf6","#ec4899","#f59e0b","#fff"][Math.floor(Math.random() * 5)],
+    a: 1
+  }));
+  const draw = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .22; p.a -= .015;
+      ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, 6, 6);
+    });
+    if (pts.some(p => p.a > 0)) requestAnimationFrame(draw);
+  };
+  draw();
+};
 const show = n => {
   idx = (n + slides.length) % slides.length;
-  document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("on", i === idx));
-  document.querySelectorAll(".bar").forEach((b, i) => { b.classList.toggle("done", i < idx); b.classList.toggle("on", i === idx); });
+  document.querySelectorAll(".slide").forEach((s, i) => {
+    s.classList.toggle("on", i === idx);
+    if (i === idx) s.querySelectorAll("[data-n]").forEach(countUp);
+  });
+  document.querySelectorAll(".bar").forEach((b, i) => {
+    b.classList.remove("done", "on");
+    void b.offsetWidth;
+    if (i < idx) b.classList.add("done");
+    if (i === idx) b.classList.add("on");
+  });
+  if (idx === slides.length - 1) burst();
+  resetTimer();
 };
+const togglePause = () => {
+  paused = !paused;
+  deck.classList.toggle("paused", paused);
+  pauseBtn.textContent = paused ? "▶" : "❚❚";
+  resetTimer();
+};
+pauseBtn.onclick = e => { e.stopPropagation(); togglePause(); };
 document.getElementById("prev").onclick = () => show(idx - 1);
 document.getElementById("next").onclick = () => show(idx + 1);
-onkeydown = e => { if (e.key === "ArrowRight" || e.key === " ") show(idx + 1); if (e.key === "ArrowLeft") show(idx - 1); };
+document.getElementById("copy").onclick = e => {
+  e.stopPropagation();
+  navigator.clipboard.writeText(`Antigravity Wrapped ${D.year}: ${persona} | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens | ${D.streak}d streak`);
+  e.target.textContent = "Copied!";
+  setTimeout(() => e.target.textContent = "Copy summary", 1500);
+};
+onkeydown = e => {
+  if (e.key === "ArrowRight") show(idx + 1);
+  if (e.key === "ArrowLeft") show(idx - 1);
+  if (e.key === " ") { e.preventDefault(); togglePause(); }
+};
 show(0);
 </script>
 </body>
