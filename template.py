@@ -175,11 +175,11 @@ const rawSlides = [
    </div>
    <p class="sub">Relationship: <b>${rel}</b> · ${D.subagents} subagents · ${D.artifacts} artifacts</p>` : "",
   `<div class="tag">The receipts</div>
-   <h2>First logged · ${D.first_prompt[0]}</h2>
+   <h2>Earliest transcript · ${D.first_prompt[0]}</h2>
    <div class="quote">"${D.first_prompt[1].replace(/</g,"&lt;")}"</div>
    <h2>Longest run · ${fmt(D.longest[0])} steps</h2>
    <div class="quote">"${D.longest[1].replace(/</g,"&lt;")}"</div>
-   <p class="sub">Catchphrases: ${D.phrases.map(([p,c]) => `"${p}" (${c}×)`).join(" · ")}</p>`,
+   <p class="sub">History starts <b>${D.first_date}</b> (full transcripts from ${D.first_prompt[0]}) · Catchphrases: ${D.phrases.map(([p,c]) => `"${p}" (${c}×)`).join(" · ")}</p>`,
   `<div class="tag">${D.year} Archetype · ${rel}</div>
    <h1>${persona}</h1>
    <div class="grid">
