@@ -2,6 +2,7 @@ import collections, datetime, getpass, glob, json, os, re, subprocess, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 CLI_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
+IDE_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-ide", "brain")
 STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
 SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|annoying|bruh)\b", re.I)
 NOS = re.compile(r"\b(no|nope|stop|wtf|wrong|ugh|bruh)\b", re.I)
@@ -38,13 +39,13 @@ def _proj(path):
     return parts[-2] if len(parts) >= 2 else ""
 
 def collect(year=2026, zip_paths=(), anon=False):
-    dirs = [d for b in (BRAIN, CLI_BRAIN) for d in glob.glob(os.path.join(b, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
+    dirs = [d for b in (BRAIN, CLI_BRAIN, IDE_BRAIN) for d in glob.glob(os.path.join(b, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
     y_dirs = [d for d in dirs if datetime.datetime.fromtimestamp(os.path.getmtime(d)).year == year]
     mtimes = [datetime.datetime.fromtimestamp(os.path.getmtime(d)) for d in y_dirs]
     months = collections.Counter(dt.strftime("%b") for dt in mtimes)
     month_order = [datetime.date(year, m, 1).strftime("%b") for m in range(1, 13) if datetime.date(year, m, 1).strftime("%b") in months]
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
-    files = [f for b in (BRAIN, CLI_BRAIN) for f in glob.glob(os.path.join(b, "*", ".system_generated", "logs", "transcript.jsonl"))]
+    files = [f for b in (BRAIN, CLI_BRAIN, IDE_BRAIN) for f in glob.glob(os.path.join(b, "*", ".system_generated", "logs", "transcript.jsonl"))]
     prompts, responses, errors, subagents, media_cnt, swear_cnt, no_cnt, slang_cnt, lines_written, mcp_calls = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
     tok_in, tok_out, tok_cache = 0, 0, 0

@@ -35,7 +35,8 @@ def scan_claude(year):
 def scan_codex(year):
     rows = []
     base = os.environ.get("CODEX_HOME") or os.path.join(HOME, ".codex")
-    for fp in glob.glob(os.path.join(base, "sessions", "**", "*.jsonl"), recursive=True):
+    for sub in ("sessions", "archived_sessions"):
+        for fp in glob.glob(os.path.join(base, sub, "**", "*.jsonl"), recursive=True):
         sid = os.path.basename(fp)
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
             for line in f:
@@ -49,23 +50,29 @@ def scan_codex(year):
                     p = o.get("payload") or {}
                     role = p.get("role")
                     if role in ("user", "assistant"):
-                        rows.append(("Codex", sid, dt, role, str(p.get("content", "")), p.get("model") or ""))
+                        rows.append(("Codex", os.path.basename(fp), dt, role, str(p.get("content", "")), p.get("model") or ""))
                 except Exception:
                     pass
     return rows
 
 def scan_gemini_cli(year):
     rows = []
-    for fp in glob.glob(os.path.join(HOME, ".gemini", "tmp", "*", "chats", "*.json")):
+    base = os.path.join(os.environ["GEMINI_CLI_HOME"], ".gemini") if os.environ.get("GEMINI_CLI_HOME") else os.path.join(HOME, ".gemini")
+    for fp in glob.glob(os.path.join(base, "tmp", "*", "chats", "*.json*")):
         sid = os.path.basename(fp)
         try:
-            data = json.load(open(fp, "r", encoding="utf-8", errors="ignore"))
-            for m in data if isinstance(data, list) else data.get("messages", []):
-                dt = _ts(m.get("timestamp") or m.get("createTime"))
-                if not dt or dt.year != year:
-                    continue
-                role = "user" if m.get("type") == "user" or m.get("role") == "user" else "assistant"
-                rows.append(("Gemini CLI", sid, dt, role, str(m.get("content", "")), m.get("model") or ""))
+            raw = open(fp, "r", encoding="utf-8", errors="ignore").read()
+            items = [json.loads(l) for l in raw.splitlines() if l.strip()] if fp.endswith(".jsonl") else [json.loads(raw)]
+            for data in items:
+                msgs = data if isinstance(data, list) else data.get("messages", [data])
+                for m in msgs:
+                    if not isinstance(m, dict):
+                        continue
+                    dt = _ts(m.get("timestamp") or m.get("createTime"))
+                    if not dt or dt.year != year:
+                        continue
+                    role = "user" if m.get("type") == "user" or m.get("role") == "user" else "assistant"
+                    rows.append(("Gemini CLI", sid, dt, role, str(m.get("content", "")), m.get("model") or ""))
         except Exception:
             pass
     return rows
@@ -95,27 +102,49 @@ def scan_generic_json(ai, patterns, year):
     return rows
 
 def scan_cursor(year):
-    rows = []
-    db = os.path.join(HOME, "AppData", "Roaming", "Cursor", "User", "globalStorage", "state.vscdb")
-    if not os.path.exists(db):
-        return rows
-    try:
-        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-        for k, v in con.execute("SELECT key, value FROM ItemTable WHERE key LIKE '%chat%' OR key LIKE '%composer%'"):
-            try:
-                data = json.loads(v)
-                for tab in data.get("tabs", []) if isinstance(data, dict) else []:
-                    for b in tab.get("bubbles", []):
-                        dt = _ts(b.get("createdAt") or b.get("timestamp"))
-                        if not dt or dt.year != year:
-                            continue
-                        role = "user" if b.get("type") == "user" else "assistant"
-                        rows.append(("Cursor", tab.get("tabId") or k, dt, role, str(b.get("text") or ""), b.get("modelType") or ""))
-            except Exception:
-                pass
-        con.close()
-    except Exception:
-        pass
+    rows = scan_generic_json("Cursor", [os.path.join(HOME, ".cursor", "projects", "*", "agent-transcripts", "**", "*.jsonl")], year)
+    dbs = [
+        os.path.join(HOME, "AppData", "Roaming", "Cursor", "User", "globalStorage", "state.vscdb"),
+        os.path.join(HOME, "Library", "Application Support", "Cursor", "User", "globalStorage", "state.vscdb"),
+        os.path.join(HOME, ".config", "Cursor", "User", "globalStorage", "state.vscdb"),
+    ]
+    for db in dbs:
+        if not os.path.exists(db):
+            continue
+        try:
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            for k, v in con.execute("SELECT key, value FROM ItemTable WHERE key LIKE '%chat%' OR key LIKE '%composer%'"):
+                try:
+                    data = json.loads(v)
+                    for tab in data.get("tabs", []) if isinstance(data, dict) else []:
+                        for b in tab.get("bubbles", []):
+                            dt = _ts(b.get("createdAt") or b.get("timestamp"))
+                            if not dt or dt.year != year:
+                                continue
+                            role = "user" if b.get("type") == "user" else "assistant"
+                            rows.append(("Cursor", tab.get("tabId") or k, dt, role, str(b.get("text") or ""), b.get("modelType") or ""))
+                except Exception:
+                    pass
+            con.close()
+        except Exception:
+            pass
+    return rows
+
+def scan_opencode(year):
+    rows = scan_generic_json("OpenCode", [os.path.join(HOME, ".local", "share", "opencode", "**", "*.json*"), os.path.join(HOME, ".opencode", "**", "*.json*")], year)
+    dbs = [os.environ.get("OPENCODE_DB") or "", os.path.join(os.environ.get("LOCALAPPDATA") or "", "opencode", "opencode.db"), os.path.join(HOME, ".local", "share", "opencode", "opencode.db")]
+    for db in dbs:
+        if not db or not os.path.exists(db):
+            continue
+        try:
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            for sid, role, data, created in con.execute("SELECT session_id, role, data, time_created FROM message"):
+                dt = _ts(created)
+                if dt and dt.year == year:
+                    rows.append(("OpenCode", sid, dt, "user" if role == "user" else "assistant", str(data or ""), ""))
+            con.close()
+        except Exception:
+            pass
     return rows
 
 def scan_zip(path, year):
@@ -124,7 +153,8 @@ def scan_zip(path, year):
         return rows
     with zipfile.ZipFile(path) as z:
         for name in z.namelist():
-            if not name.endswith("conversations.json"):
+            bn = os.path.basename(name)
+            if not (bn == "conversations.json" or (bn.startswith("conversations-") and bn.endswith(".json"))):
                 continue
             data = json.loads(z.read(name).decode("utf-8", errors="ignore"))
             for c in data if isinstance(data, list) else []:
@@ -145,10 +175,9 @@ def scan_zip(path, year):
     return rows
 
 def scan_extra(year, zip_paths=()):
-    rows = scan_claude(year) + scan_codex(year) + scan_gemini_cli(year) + scan_cursor(year)
-    rows += scan_generic_json("OpenCode", [os.path.join(HOME, ".local", "share", "opencode", "**", "*.json*"), os.path.join(HOME, ".opencode", "**", "*.json*")], year)
-    rows += scan_generic_json("Droid", [os.path.join(HOME, ".factory", "sessions", "**", "*.json*"), os.path.join(HOME, ".droid", "**", "*.json*")], year)
-    rows += scan_generic_json("Copilot", [os.path.join(HOME, ".copilot", "**", "*.json*")], year)
+    rows = scan_claude(year) + scan_codex(year) + scan_gemini_cli(year) + scan_cursor(year) + scan_opencode(year)
+    rows += scan_generic_json("Droid", [os.path.join(HOME, ".factory", "sessions", "**", "*.jsonl"), os.path.join(HOME, ".droid", "sessions", "**", "*.jsonl")], year)
+    rows += scan_generic_json("Copilot", [os.path.join(HOME, ".copilot", "session-state", "*", "events.jsonl"), os.path.join(HOME, ".copilot", "session-state", "*.jsonl")], year)
     rows += scan_generic_json("Hermes", [os.path.join(HOME, ".hermes", "**", "*.json*")], year)
     rows += scan_generic_json("Grok", [os.path.join(HOME, "AppData", "Roaming", "Grok Bot", "**", "*.json*")], year)
     for zp in zip_paths:
