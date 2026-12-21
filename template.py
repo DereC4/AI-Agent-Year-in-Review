@@ -74,6 +74,7 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g7{background:radial-gradient(circle at 30% 30%,#06b6d4,#083344 65%,#09090b)}
 .g8{background:radial-gradient(circle at 70% 20%,#f43f5e,#4c0519 65%,#09090b)}
 .g9{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
+.g10{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
 @media print{body{background:#fff}.deck{box-shadow:none;width:420px;height:760px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.ctrl,.hint,.btns{display:none}}
 </style>
 </head>
@@ -90,6 +91,7 @@ const D = {{DATA}};
 const fmt = n => Number(n).toLocaleString();
 const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
 const maxTool = Math.max(1, D.top_tools[0]?.[1] || 1);
+const maxAi = Math.max(1, D.by_ai[0]?.[1] || 1);
 const maxExt = Math.max(1, D.top_exts[0]?.[1] || 1);
 const maxMo = Math.max(1, ...D.months.map(([,v]) => v));
 const maxHr = Math.max(1, ...D.hours);
@@ -104,6 +106,10 @@ const slides = [
    <h1>Your year in the agent seat.</h1>
    <div class="big" data-n="${D.total_convos}">0</div>
    <p class="sub">conversations from <b>${D.first_date}</b> to <b>${D.last_date}</b> · <b>${D.streak}-day</b> logged streak.</p>`,
+  `<div class="tag">Your AI lineup</div>
+   <h2>Top AI: ${D.by_ai[0]?.[0] || "Antigravity"}</h2>
+   <div class="list">${D.by_ai.map(([ai,c,p]) => `<div class="row"><span>${ai}</span><div class="track"><div class="fill" style="width:${Math.round(100*c/maxAi)}%"></div></div><span>${fmt(c)} · ${fmt(p)}p</span></div>`).join("")}</div>
+   <p class="sub">${D.by_ai.length > 1 ? `<b>${D.crossovers}</b> crossover days using multiple AIs.` : "Solo driver · pass <code>--zip</code> or install Claude/Codex/Gemini CLI to blend more AIs."}</p>`,
   `<div class="tag">Month by month</div>
    <h2>Peak month: ${D.months.reduce((a,b)=>b[1]>a[1]?b:a,["N/A",0])[0]}</h2>
    <div class="list">${D.months.map(([m,v]) => `<div class="row"><span>${m} ${D.year}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxMo)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>`,
@@ -255,7 +261,7 @@ const cols = [["#1DB954","#8b5cf6"],["#8b5cf6","#ec4899"],["#f59e0b","#ef4444"],
 cols.forEach(([c1,c2], k) => {
   const dot = document.createElement("i");
   dot.style.background = c1;
-  dot.onclick = e => { e.stopPropagation(); themeIdx = k; document.querySelector(".slide.g9").style.background = `linear-gradient(155deg,${c1} 0%,#121212 50%,${c2} 100%)`; };
+  dot.onclick = e => { e.stopPropagation(); themeIdx = k; document.querySelector(".slide.g10").style.background = `linear-gradient(155deg,${c1} 0%,#121212 50%,${c2} 100%)`; };
   document.getElementById("sw").appendChild(dot);
 });
 document.getElementById("png").onclick = e => {
