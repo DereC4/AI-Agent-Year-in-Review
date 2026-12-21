@@ -81,9 +81,9 @@ canvas#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .g9{background:radial-gradient(circle at 40% 20%,#10b981,#064e3b 65%,#09090b)}
 .g10{background:radial-gradient(circle at 60% 75%,#eab308,#422006 65%,#09090b)}
 .g11{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
-.deck.dash{width:min(1100px,96vw);height:92vh;overflow-y:auto;padding:54px 20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.deck.dash{width:min(1100px,96vw);height:92vh;overflow-y:auto;padding:54px 20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));grid-auto-rows:max-content;gap:14px}
 .deck.dash .bars,.deck.dash .nav,.deck.dash .hint,.deck.dash canvas#fx{display:none}
-.deck.dash .slide{position:relative;display:flex;justify-content:flex-start;height:auto;min-height:0;border-radius:18px;padding:20px;gap:10px;animation:none}
+.deck.dash .slide{position:relative;inset:auto;display:flex;justify-content:flex-start;height:100%;min-height:0;border-radius:18px;padding:20px;gap:10px;animation:none}
 .deck.dash .big{font-size:46px}
 .deck.dash h1{font-size:30px}
 .deck.dash h2{font-size:21px}
@@ -332,7 +332,11 @@ cols.forEach(([c1], k) => {
   document.getElementById("sw").appendChild(dot);
 });
 document.getElementById("thm").onclick = e => { e.stopPropagation(); applyTheme(themeIdx + 1); };
-document.getElementById("dash").onclick = e => { e.stopPropagation(); deck.classList.toggle("dash"); };
+const toggleDash = () => {
+  deck.classList.toggle("dash");
+  if (deck.classList.contains("dash")) document.querySelectorAll("[data-n]").forEach(countUp);
+};
+document.getElementById("dash").onclick = e => { e.stopPropagation(); toggleDash(); };
 const exportPng = (w, h) => {
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const x = cv.getContext("2d"), [c1, c2] = cols[themeIdx], s = h === 1080 ? .68 : 1;
@@ -363,7 +367,7 @@ onkeydown = e => {
   if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
   if (e.key.toLowerCase() === "m") muteBtn.click();
   if (e.key.toLowerCase() === "t") applyTheme(themeIdx + 1);
-  if (e.key.toLowerCase() === "d") deck.classList.toggle("dash");
+  if (e.key.toLowerCase() === "d") toggleDash();
 };
 show(0);
 (() => {
