@@ -149,6 +149,8 @@ def scan_extra(year, zip_paths=()):
     rows += scan_generic_json("OpenCode", [os.path.join(HOME, ".local", "share", "opencode", "**", "*.json*"), os.path.join(HOME, ".opencode", "**", "*.json*")], year)
     rows += scan_generic_json("Droid", [os.path.join(HOME, ".factory", "sessions", "**", "*.json*"), os.path.join(HOME, ".droid", "**", "*.json*")], year)
     rows += scan_generic_json("Copilot", [os.path.join(HOME, ".copilot", "**", "*.json*")], year)
+    rows += scan_generic_json("Hermes", [os.path.join(HOME, ".hermes", "**", "*.json*")], year)
+    rows += scan_generic_json("Grok", [os.path.join(HOME, "AppData", "Roaming", "Grok Bot", "**", "*.json*")], year)
     for zp in zip_paths:
         rows += scan_zip(zp, year)
     return rows

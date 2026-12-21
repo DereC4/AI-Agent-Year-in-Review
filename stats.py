@@ -1,6 +1,7 @@
 import collections, datetime, glob, json, os, re, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
+CLI_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
 STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
 SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|annoying|bruh)\b", re.I)
 PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "gpt": (2.5, 10.0), "o1": (15.0, 60.0), "o3": (10.0, 40.0), "codex": (1.5, 6.0)}
@@ -17,13 +18,13 @@ def _proj(path):
     return parts[-2] if len(parts) >= 2 else ""
 
 def collect(year=2026, zip_paths=(), anon=False):
-    dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
+    dirs = [d for b in (BRAIN, CLI_BRAIN) for d in glob.glob(os.path.join(b, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
     y_dirs = [d for d in dirs if datetime.datetime.fromtimestamp(os.path.getmtime(d)).year == year]
     mtimes = [datetime.datetime.fromtimestamp(os.path.getmtime(d)) for d in y_dirs]
     months = collections.Counter(dt.strftime("%b") for dt in mtimes)
     month_order = [datetime.date(year, m, 1).strftime("%b") for m in range(1, 13) if datetime.date(year, m, 1).strftime("%b") in months]
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
-    files = glob.glob(os.path.join(BRAIN, "*", ".system_generated", "logs", "transcript.jsonl"))
+    files = [f for b in (BRAIN, CLI_BRAIN) for f in glob.glob(os.path.join(b, "*", ".system_generated", "logs", "transcript.jsonl"))]
     prompts, responses, errors, subagents, media_cnt, swear_cnt = 0, 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
     tok_in, tok_out, tok_cache = 0, 0, 0
