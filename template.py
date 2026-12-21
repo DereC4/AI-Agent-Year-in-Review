@@ -10,31 +10,32 @@ HTML = """<!DOCTYPE html>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#09090b;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;display:grid;place-items:center;overflow:hidden;user-select:none}
 .deck{position:relative;width:min(420px,100vw);height:min(760px,100vh);border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #000a;background:#111}
-.bars{position:absolute;top:14px;left:14px;right:48px;display:flex;gap:5px;z-index:20}
+.bars{position:absolute;top:14px;left:14px;right:82px;display:flex;gap:4px;z-index:20}
 .bar{flex:1;height:3px;background:#fff3;border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#fff}
 .bar.done i{width:100%}
 .bar.on i{animation:prog 6s linear forwards}
 .deck.paused .bar.on i{animation-play-state:paused}
 @keyframes prog{from{width:0}to{width:100%}}
-.pause{position:absolute;top:8px;right:12px;z-index:20;background:#0005;border:1px solid #fff3;color:#fff;width:26px;height:26px;border-radius:50%;font-size:10px;cursor:pointer;display:grid;place-items:center}
+.ctrl{position:absolute;top:8px;right:12px;z-index:20;display:flex;gap:6px}
+.ctrl button{background:#0005;border:1px solid #fff3;color:#fff;width:26px;height:26px;border-radius:50%;font-size:10px;cursor:pointer;display:grid;place-items:center}
 .slide{position:absolute;inset:0;padding:52px 26px 34px;display:none;flex-direction:column;justify-content:center;gap:14px;animation:in .35s ease}
 .slide.on{display:flex}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .tag{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.78;font-weight:700}
-h1{font-size:40px;line-height:1.04;font-weight:900;letter-spacing:-.03em}
-h2{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.big{font-size:64px;font-weight:900;line-height:1;letter-spacing:-.04em}
-.sub{font-size:15px;line-height:1.45;opacity:.88}
-.list{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+h1{font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-.03em}
+h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+.big{font-size:62px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.sub{font-size:14px;line-height:1.45;opacity:.88}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .row span:first-child{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{flex:1;height:9px;background:#fff2;border-radius:99px;overflow:hidden}
 .fill{height:100%;background:#fff;border-radius:99px}
-.hrs{display:flex;align-items:flex-end;gap:3px;height:86px;padding-top:6px}
+.hrs{display:flex;align-items:flex-end;gap:3px;height:78px;padding-top:6px}
 .hrs div,.wk div{flex:1;background:#fff4;border-radius:3px 3px 0 0;min-height:4px}
 .hrs div.pk,.wk div.pk{background:#1DB954}
-.wk{display:flex;align-items:flex-end;gap:6px;height:44px}
+.wk{display:flex;align-items:flex-end;gap:6px;height:40px}
 .wk-lbl{display:flex;gap:6px;font-size:10px;opacity:.65;text-align:center}
 .wk-lbl span{flex:1}
 .hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:4px}
@@ -43,31 +44,39 @@ h2{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .chip{background:#fff2;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .card{background:#0004;border:1px solid #fff2;border-radius:14px;padding:12px}
-.card b{display:block;font-size:22px;font-weight:900}
+.card b{display:block;font-size:21px;font-weight:900}
 .card small{font-size:11px;opacity:.75}
+.quiz{display:flex;flex-direction:column;gap:8px;position:relative;z-index:20}
+.qbtn{background:#0005;border:1px solid #fff3;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.qbtn.ok{background:#1DB954;color:#000;border-color:#1DB954}
+.qbtn.no{background:#ef444444;border-color:#ef4444}
+.quote{background:#0004;border-left:3px solid #1DB954;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.4;opacity:.92}
 .btn{position:relative;z-index:20;background:#fff;color:#000;border:0;padding:10px 16px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer}
-.btns{display:flex;gap:8px;margin-top:4px}
-@media print{body{background:#fff}.deck{box-shadow:none;width:420px;height:760px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.pause,.hint,.btns{display:none}}
+.btns{display:flex;gap:8px;margin-top:4px;align-items:center}
 .nav{position:absolute;inset:0;display:flex;z-index:10}
 .nav div{flex:1;cursor:pointer}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
 canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g0{background:radial-gradient(circle at 20% 20%,#1DB954,#0d3b26 60%,#09090b)}
-.g1{background:radial-gradient(circle at 80% 15%,#6366f1,#1e1b4b 65%,#09090b)}
-.g2{background:radial-gradient(circle at 20% 80%,#8b5cf6,#3b0764 65%,#09090b)}
-.g3{background:radial-gradient(circle at 80% 25%,#ec4899,#500724 65%,#09090b)}
-.g4{background:radial-gradient(circle at 80% 75%,#f59e0b,#451a03 65%,#09090b)}
-.g5{background:radial-gradient(circle at 30% 30%,#06b6d4,#083344 65%,#09090b)}
-.g6{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
+.g1{background:radial-gradient(circle at 80% 15%,#0ea5e9,#0c4a6e 65%,#09090b)}
+.g2{background:radial-gradient(circle at 25% 75%,#a855f7,#3b0764 65%,#09090b)}
+.g3{background:radial-gradient(circle at 80% 15%,#6366f1,#1e1b4b 65%,#09090b)}
+.g4{background:radial-gradient(circle at 20% 80%,#8b5cf6,#3b0764 65%,#09090b)}
+.g5{background:radial-gradient(circle at 80% 25%,#ec4899,#500724 65%,#09090b)}
+.g6{background:radial-gradient(circle at 80% 75%,#f59e0b,#451a03 65%,#09090b)}
+.g7{background:radial-gradient(circle at 30% 30%,#06b6d4,#083344 65%,#09090b)}
+.g8{background:radial-gradient(circle at 70% 20%,#f43f5e,#4c0519 65%,#09090b)}
+.g9{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
+@media print{body{background:#fff}.deck{box-shadow:none;width:420px;height:760px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.ctrl,.hint,.btns{display:none}}
 </style>
 </head>
 <body>
 <div class="deck" id="deck">
   <div class="bars" id="bars"></div>
-  <button class="pause" id="pause" title="Pause / Play">❚❚</button>
+  <div class="ctrl"><button id="pause" title="Pause (Space/P)">❚❚</button></div>
   <canvas id="fx"></canvas>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
-  <div class="hint">Click left / right · Space to pause</div>
+  <div class="hint">Tap left / right · Space/P pause</div>
 </div>
 <script>
 const D = {{DATA}};
@@ -75,25 +84,34 @@ const fmt = n => Number(n).toLocaleString();
 const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
 const maxTool = Math.max(1, D.top_tools[0]?.[1] || 1);
 const maxExt = Math.max(1, D.top_exts[0]?.[1] || 1);
+const maxMo = Math.max(1, ...D.months.map(([,v]) => v));
 const maxHr = Math.max(1, ...D.hours);
 const maxWk = Math.max(1, ...D.weekdays);
 const maxDay = Math.max(1, ...D.daily.map(([,v]) => v));
 const pkWk = D.weekdays.indexOf(maxWk);
 const wDays = ["M","T","W","T","F","S","S"];
 const persona = D.night_pct >= 20 ? "Night-Owl Modsmith" : "Daylight Builder";
+const qOpts = [Math.max(1, Math.round(D.est_hours * .5)), D.est_hours, Math.round(D.est_hours * 1.7)];
 const slides = [
   `<div class="tag">Antigravity Wrapped · ${D.year}</div>
    <h1>Your year in the agent seat.</h1>
    <div class="big" data-n="${D.total_convos}">0</div>
    <p class="sub">conversations from <b>${D.first_date}</b> to <b>${D.last_date}</b> · <b>${D.streak}-day</b> logged streak.</p>`,
-  `<div class="tag">Agent brainpower</div>
+  `<div class="tag">Month by month</div>
+   <h2>Peak month: ${D.months.reduce((a,b)=>b[1]>a[1]?b:a,["N/A",0])[0]}</h2>
+   <div class="list">${D.months.map(([m,v]) => `<div class="row"><span>${m} ${D.year}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxMo)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>`,
+  `<div class="tag">Quick quiz</div>
+   <h2>How many active hours did you log?</h2>
+   <div class="quiz" id="quiz">${qOpts.map(v => `<button class="qbtn" data-v="${v}">${v} hours</button>`).join("")}</div>
+   <p class="sub" id="qres">Tap a guess before revealing.</p>`,
+  `<div class="tag">Agent brainpower & cost</div>
    <div class="big" data-n="${D.tokens_k}" data-suf="K">0</div>
-   <h2>estimated tokens processed</h2>
+   <h2>tokens · ~$${D.api_cost} API value</h2>
    <div class="grid">
      <div class="card"><b>${D.in_kb} KB</b><small>Your prompts</small></div>
      <div class="card"><b>${D.out_kb} KB</b><small>Agent replies</small></div>
      <div class="card"><b>${D.think_kb} KB</b><small>Hidden reasoning</small></div>
-     <div class="card"><b>${D.subagents}</b><small>Subagents spawned</small></div>
+     <div class="card"><b>${D.artifacts}</b><small>Artifacts built</small></div>
    </div>`,
   `<div class="tag">Top toolkit</div>
    <h2>${fmt(D.tool_calls)} tool calls</h2>
@@ -109,10 +127,15 @@ const slides = [
    <div class="wk-lbl">${wDays.map(d => `<span>${d}</span>`).join("")}</div>
    <div class="hm">${D.daily.map(([d,v]) => `<i style="opacity:${(0.2 + 0.8 * v / maxDay).toFixed(2)}" title="${d}: ${v} steps"></i>`).join("")}</div>
    <p class="sub"><b>${D.night_pct}%</b> 12–5 AM · <b>${D.turns_per_prompt}×</b> turns/prompt · <b>${D.err_pct}%</b> error rate</p>`,
-  `<div class="tag">Lore & obsessions</div>
-   <h2>Longest run: ${fmt(D.longest[0])} steps</h2>
-   <p class="sub">"${D.longest[1].replace(/</g,"&lt;")}"</p>
-   <div class="chips">${D.top_words.map(([w,c]) => `<span class="chip">${w} · ${c}</span>`).join("")}</div>
+  `<div class="tag">AIs hiring AIs</div>
+   <h2>Delegation & background ops</h2>
+   <div class="grid">${D.delegations.map(([k,v]) => `<div class="card"><b>${fmt(v)}</b><small>${k}</small></div>`).join("")}</div>
+   <p class="sub">Top words: ${D.top_words.slice(0,5).map(([w]) => w).join(" · ")}</p>`,
+  `<div class="tag">The receipts</div>
+   <h2>First logged · ${D.first_prompt[0]}</h2>
+   <div class="quote">"${D.first_prompt[1].replace(/</g,"&lt;")}"</div>
+   <h2>Longest run · ${fmt(D.longest[0])} steps</h2>
+   <div class="quote">"${D.longest[1].replace(/</g,"&lt;")}"</div>
    <p class="sub">Catchphrases: ${D.phrases.map(([p,c]) => `"${p}" (${c}×)`).join(" · ")}</p>`,
   `<div class="tag">2026 Archetype</div>
    <h1>${persona}</h1>
@@ -120,9 +143,9 @@ const slides = [
      <div class="card"><b>${fmt(D.total_convos)}</b><small>Conversations</small></div>
      <div class="card"><b>${fmt(D.prompts)}</b><small>Prompts</small></div>
      <div class="card"><b>${fmt(D.tool_calls)}</b><small>Tool calls</small></div>
-     <div class="card"><b>${D.streak}d</b><small>Longest streak</small></div>
+     <div class="card"><b>$${D.api_cost}</b><small>Est. API value</small></div>
    </div>
-   <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b></p>
+   <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b> · ${D.streak}d streak</p>
    <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="prt">Print card</button></div>`
 ];
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause");
@@ -185,12 +208,18 @@ const togglePause = () => {
   pauseBtn.textContent = paused ? "▶" : "❚❚";
   resetTimer();
 };
+document.querySelectorAll(".qbtn").forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const v = +b.dataset.v;
+  b.classList.add(v === D.est_hours ? "ok" : "no");
+  document.getElementById("qres").innerHTML = `Exact active time: <b>${D.est_hours} hours</b> across ${D.active_days} logged days.`;
+});
 pauseBtn.onclick = e => { e.stopPropagation(); togglePause(); };
 document.getElementById("prev").onclick = () => show(idx - 1);
 document.getElementById("next").onclick = () => show(idx + 1);
 document.getElementById("copy").onclick = e => {
   e.stopPropagation();
-  navigator.clipboard.writeText(`Antigravity Wrapped ${D.year}: ${persona} | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens | ${D.streak}d streak`);
+  navigator.clipboard.writeText(`Antigravity Wrapped ${D.year}: ${persona} | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens (~$${D.api_cost}) | ${D.streak}d streak`);
   e.target.textContent = "Copied!";
   setTimeout(() => e.target.textContent = "Copy summary", 1500);
 };
@@ -198,7 +227,7 @@ document.getElementById("prt").onclick = e => { e.stopPropagation(); window.prin
 onkeydown = e => {
   if (e.key === "ArrowRight") show(idx + 1);
   if (e.key === "ArrowLeft") show(idx - 1);
-  if (e.key === " ") { e.preventDefault(); togglePause(); }
+  if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
 };
 show(0);
 </script>
