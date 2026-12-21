@@ -83,7 +83,7 @@ canvas#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .g10{background:radial-gradient(circle at 60% 75%,#eab308,#422006 65%,#09090b)}
 .g11{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
 .deck.dash{width:min(1100px,96vw);height:92vh;overflow-y:auto;padding:54px 20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));grid-auto-rows:max-content;gap:14px}
-.deck.dash .bars,.deck.dash .nav,.deck.dash .hint,.deck.dash canvas#fx{display:none}
+.deck.dash .bars,.deck.dash .nav,.deck.dash .hint,.deck.dash canvas#fx,.deck.dash canvas#gl{display:none}
 .deck.dash .slide{position:relative;inset:auto;display:flex;justify-content:flex-start;height:100%;min-height:0;border-radius:18px;padding:20px;gap:10px;animation:none}
 .deck.dash .big{font-size:46px}
 .deck.dash h1{font-size:30px}
