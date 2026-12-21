@@ -1,9 +1,9 @@
-import collections, datetime, glob, json, os, re
+import collections, datetime, glob, json, os, re, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
 
-def collect(year=2026):
+def collect(year=2026, zip_paths=()):
     dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
     y_dirs = [d for d in dirs if datetime.datetime.fromtimestamp(os.path.getmtime(d)).year == year]
     mtimes = [datetime.datetime.fromtimestamp(os.path.getmtime(d)) for d in y_dirs]
@@ -14,6 +14,8 @@ def collect(year=2026):
     prompts, responses, errors, tool_calls, subagents = 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
     tools, days, words, phrases, exts, cmds, deleg = (collections.Counter() for _ in range(7))
+    ai_prompts, ai_sessions = collections.Counter({"Antigravity": 0}), {"Antigravity": set(os.path.basename(d) for d in y_dirs)}
+    day_ais = collections.defaultdict(set)
     hours, weekdays = [0] * 24, [0] * 7
     longest, first_ever = (0, "Deep work session"), None
     for fp in files:
@@ -35,7 +37,9 @@ def collect(year=2026):
                             continue
                         hours[dt.hour] += 1
                         weekdays[dt.weekday()] += 1
-                        days[dt.strftime("%Y-%m-%d")] += 1
+                        dkey = dt.strftime("%Y-%m-%d")
+                        days[dkey] += 1
+                        day_ais[dkey].add("Antigravity")
                         if prev_dt:
                             gap = (dt - prev_dt).total_seconds() / 60
                             if 0 < gap <= 15:
@@ -45,6 +49,7 @@ def collect(year=2026):
                         pass
                 if t == "USER_INPUT":
                     prompts += 1
+                    ai_prompts["Antigravity"] += 1
                     m = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", txt, re.S)
                     clean = (m.group(1) if m else re.sub(r"<[^>]+>", " ", txt)).strip()
                     in_c += len(clean)
@@ -89,6 +94,23 @@ def collect(year=2026):
                             cmds[c[0].lower()] += 1
         if steps > longest[0]:
             longest = (steps, first_p or "Deep work session")
+    for ai, sid, dt, role, txt in adapters.scan_extra(year, zip_paths):
+        ai_sessions.setdefault(ai, set()).add(sid)
+        dkey = dt.strftime("%Y-%m-%d")
+        hours[dt.hour] += 1
+        weekdays[dt.weekday()] += 1
+        days[dkey] += 1
+        day_ais[dkey].add(ai)
+        if role == "user":
+            prompts += 1
+            ai_prompts[ai] += 1
+            in_c += len(txt)
+            for w in re.findall(r"[a-z]{3,}", txt.lower()):
+                if w not in STOP:
+                    words[w] += 1
+        else:
+            responses += 1
+            out_c += len(txt)
     sorted_d = sorted(datetime.date.fromisoformat(d) for d in days)
     streak, cur = (1, 1) if sorted_d else (0, 0)
     for i in range(1, len(sorted_d)):
@@ -96,9 +118,13 @@ def collect(year=2026):
         streak = max(streak, cur)
     total_h = sum(hours) or 1
     api_cost = round(((in_c / 4) * 3 + ((out_c + think_c) / 4) * 15) / 1_000_000, 2)
+    by_ai = sorted([[ai, len(sids), ai_prompts[ai]] for ai, sids in ai_sessions.items()], key=lambda x: x[1] + x[2], reverse=True)
+    crossovers = sum(1 for v in day_ais.values() if len(v) > 1)
     return {
         "year": year,
-        "total_convos": len(y_dirs),
+        "total_convos": sum(len(s) for s in ai_sessions.values()),
+        "by_ai": by_ai,
+        "crossovers": crossovers,
         "transcript_convos": len(files),
         "artifacts": artifacts,
         "months": [(m, months[m]) for m in month_order],
