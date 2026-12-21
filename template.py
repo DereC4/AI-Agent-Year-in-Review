@@ -95,7 +95,8 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
   <div class="hint">Tap left / right · Space/P pause · M mute</div>
 </div>
 <script>
-const D = {{DATA}};
+const Q = new URLSearchParams(location.search);
+const D = Q.get("demo") === "1" ? {year:2026,user:"Alex",total_convos:312,bg_sessions:40,by_ai:[["Antigravity",210,940],["Claude Code",68,310],["Codex",34,120]],crossovers:19,artifacts:24,months:[["Sep",42],["Oct",78],["Nov",112],["Dec",80]],first_date:"Sep 01",last_date:"Dec 21",first_prompt:["Sep 01","Build a minimal local dashboard"],prompts:1370,responses:3920,tool_calls:4210,errors:38,subagents:14,media_cnt:44,swear_cnt:9,no_cnt:52,slang_cnt:31,daily_toks:[["2026-12-01",120000],["2026-12-02",290000],["2026-12-03",410000]],delegations:[["manage_task",180],["invoke_subagent",14]],top_tools:[["run_command",1400],["read_file",620],["edit_file",490],["search_web",310]],top_exts:[[".py",310],[".ts",240],[".json",120]],top_cmds:[["python",210],["git",145],["npm",98]],top_projs:[["agent-kit",320],["cli-tools",180],["docs-site",95]],top_skills:[["/plan",18],["/boost",9]],top_models:[["Gemini 4 Hydrogen (Medium)",1800],["Claude Sonnet 5.5 (Low)",620]],domains:[["Systems & CLI",410],["Web & UI",290],["Minecraft",110]],in_kb:420,out_kb:890,think_kb:410,tokens_k:64200,cache_m:210.4,cache_pct:82,lines_written:4820,mcp_calls:26,api_cost:94.5,est_hours:41.2,hours:[80,60,40,10,5,2,10,30,90,180,240,260,210,190,280,310,390,290,180,140,160,220,170,110],weekdays:[610,720,540,490,630,380,450],peak_hour:16,night_pct:14,active_days:48,streak:19,daily:[["2026-12-01",140],["2026-12-02",280],["2026-12-03",390]],turns_per_prompt:2.9,err_pct:0.9,top_day:["2026-12-03",390],longest:[640,"Refactor the pipeline cleanly"],top_words:[["python",140],["build",110],["test",95]],phrases:[["done",84],["fixed",31]]} : {{DATA}};
 const L = {{LABELS}};
 const fmt = n => Number(n).toLocaleString();
 const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
@@ -192,7 +193,8 @@ const rawSlides = [
 ];
 const slides = rawSlides.filter(Boolean);
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
-let ac, muted = false;
+let ac, muted = Q.get("mute") === "1";
+if (muted) muteBtn.textContent = "🔇";
 const chime = i => {
   if (muted) return;
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
@@ -292,9 +294,12 @@ document.querySelectorAll(".qbtn").forEach(b => b.onclick = e => {
 });
 muteBtn.onclick = e => { e.stopPropagation(); muted = !muted; muteBtn.textContent = muted ? "🔇" : "🔊"; if (!muted) chime(idx); };
 pauseBtn.onclick = e => { e.stopPropagation(); togglePause(); };
-let hold = false;
-document.querySelector(".nav").onpointerdown = () => { if (!paused) { hold = true; togglePause(); } };
+let hold = false, tx = 0;
+const navEl = document.querySelector(".nav");
+navEl.onpointerdown = () => { if (!paused) { hold = true; togglePause(); } };
 onpointerup = () => { if (hold) { hold = false; togglePause(); } };
+navEl.ontouchstart = e => { tx = e.touches[0].clientX; };
+navEl.ontouchend = e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1)); };
 document.getElementById("prev").onclick = () => show(idx - 1);
 document.getElementById("next").onclick = () => show(idx + 1);
 document.getElementById("copy").onclick = e => {
