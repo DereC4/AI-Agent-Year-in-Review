@@ -80,7 +80,7 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
 <body>
 <div class="deck" id="deck">
   <div class="bars" id="bars"></div>
-  <div class="ctrl"><button id="mute" title="Sound (M)">🔇</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
+  <div class="ctrl"><button id="mute" title="Sound (M)">🔊</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
   <canvas id="fx"></canvas>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
   <div class="hint">Tap left / right · Space/P pause</div>
@@ -156,10 +156,11 @@ const slides = [
    <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="png">Save PNG</button><button class="btn" id="prt">Print</button><div class="sw" id="sw"></div></div>`
 ];
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
-let ac, muted = true;
+let ac, muted = false;
 const chime = i => {
   if (muted) return;
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume().catch(() => {});
   const f = [261.6,293.7,329.6,349.2,392,440,493.9,523.3,587.3,659.3][i % 10];
   [f, f * 1.5].forEach((freq, k) => {
     const o = ac.createOscillator(), g = ac.createGain();
