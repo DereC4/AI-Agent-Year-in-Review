@@ -107,6 +107,7 @@ const maxDom = Math.max(1, D.domains[0]?.[1] || 1);
 const maxHr = Math.max(1, ...D.hours);
 const maxWk = Math.max(1, ...D.weekdays);
 const maxDay = Math.max(1, ...D.daily.map(([,v]) => v));
+const maxTok = Math.max(1, ...(D.daily_toks || []).map(([,v]) => v));
 const pkWk = D.weekdays.indexOf(maxWk);
 const wDays = ["M","T","W","T","F","S","S"];
 const PERSONAS = ["Midnight Builder","Daylight Architect","Terminal Commander","Polyglot Tinkerer","Streak Machine","Prompt Minimalist","Marathon Runner","Subagent Maestro","Night-Owl Modsmith","Dawn Sprinter","Weekend Shipper","Deep Thinker","Refactor Monk","Bug Hunter","Script Alchemist","Cloud Wrangler","Rapid Prototyper","Silent Shipper","Tool Virtuoso","Chaos Tamer","Stack Whisperer","Flow State Legend","Systems Crafter","Zero-G Pilot","Prompt Poet","Cache Wizard","Pipeline Boss","Code Astronaut"];
@@ -119,7 +120,7 @@ const twinCity = CITIES[((avgH - 14 + 24) % 24) % CITIES.length];
 const qOpts = [Math.max(1, Math.round(D.est_hours * .5)), D.est_hours, Math.round(D.est_hours * 1.7)];
 const rawSlides = [
   `<div class="tag">${L.title} · ${D.year}</div>
-   <h1>${L.intro}</h1>
+   <h1>${D.user ? D.user + ", your" : "Your"} year in the agent seat.</h1>
    <div class="big" data-n="${D.total_convos}">0</div>
    <p class="sub">${D.first_date} – ${D.last_date} · <b>${D.streak}-day</b> streak · ${D.bg_sessions} background runs separated.</p>`,
   `<div class="tag">Your AI lineup</div>
@@ -136,11 +137,12 @@ const rawSlides = [
   `<div class="tag">Agent brainpower & cost</div>
    <div class="big" data-n="${D.tokens_k}" data-suf="K">0</div>
    <h2>tokens · ~$${D.api_cost} API value</h2>
+   <div class="hrs">${(D.daily_toks || []).map(([d,v]) => `<div class="pk" style="height:${Math.max(6,Math.round(100*v/maxTok))}%" title="${d}: ${fmt(v)} tok"></div>`).join("")}</div>
    <div class="grid">
-     <div class="card"><b>${D.in_kb} KB</b><small>Your prompts</small></div>
-     <div class="card"><b>${D.out_kb} KB</b><small>Agent replies</small></div>
+     <div class="card"><b>${D.cache_pct || 0}%</b><small>Cache hit (${D.cache_m || 0}M)</small></div>
+     <div class="card"><b>${fmt(D.lines_written || 0)}</b><small>Lines written</small></div>
      <div class="card"><b>${D.think_kb} KB</b><small>Hidden reasoning</small></div>
-     <div class="card"><b>${D.cache_m || 0}M</b><small>Cache read tokens</small></div>
+     <div class="card"><b>${D.mcp_calls || 0}</b><small>MCP calls</small></div>
    </div>
    <div class="chips">${D.top_models.map(([m,v]) => `<span class="chip">${m} · ${v}</span>`).join("")}</div>`,
   D.top_projs.length ? `<div class="tag">Top projects pack</div>
@@ -162,15 +164,15 @@ const rawSlides = [
    <div class="wk-lbl">${wDays.map(d => `<span>${d}</span>`).join("")}</div>
    <div class="hm">${D.daily.map(([d,v]) => `<i style="opacity:${(0.2 + 0.8 * v / maxDay).toFixed(2)}" title="${d}: ${v} steps"></i>`).join("")}</div>
    <p class="sub"><b>${D.night_pct}%</b> 12–5 AM · <b>${D.turns_per_prompt}×</b> turns/prompt · <b>${D.err_pct}%</b> error rate</p>`,
-  (D.media_cnt || D.swear_cnt) ? `<div class="tag">Unlocked chapters</div>
+  (D.media_cnt || D.swear_cnt || D.no_cnt) ? `<div class="tag">Unlocked chapters</div>
    <h2>The unspoken moments</h2>
    <div class="grid">
-     <div class="card"><b>${D.media_cnt}</b><small>Screenshots & media sent</small></div>
+     <div class="card"><b>${D.media_cnt}</b><small>Media sent</small></div>
+     <div class="card"><b>${D.no_cnt || 0}</b><small>"No / stop / wrong"</small></div>
+     <div class="card"><b>${D.slang_cnt || 0}</b><small>Slang & retries</small></div>
      <div class="card"><b>${D.swear_cnt}</b><small>Frustration spikes</small></div>
-     <div class="card"><b>${D.subagents}</b><small>Subagents hired</small></div>
-     <div class="card"><b>${D.artifacts}</b><small>Artifacts saved</small></div>
    </div>
-   <p class="sub">Relationship dynamic: <b>${rel}</b></p>` : "",
+   <p class="sub">Relationship: <b>${rel}</b> · ${D.subagents} subagents · ${D.artifacts} artifacts</p>` : "",
   `<div class="tag">The receipts</div>
    <h2>First logged · ${D.first_prompt[0]}</h2>
    <div class="quote">"${D.first_prompt[1].replace(/</g,"&lt;")}"</div>
