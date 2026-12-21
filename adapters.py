@@ -1,4 +1,4 @@
-import datetime, glob, json, os, zipfile
+import datetime, glob, json, os, sqlite3, zipfile
 
 HOME = os.path.expanduser("~")
 
@@ -11,7 +11,8 @@ def _ts(v):
 
 def scan_claude(year):
     rows = []
-    for fp in glob.glob(os.path.join(HOME, ".claude", "projects", "*", "*.jsonl")):
+    base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(HOME, ".claude")
+    for fp in glob.glob(os.path.join(base, "projects", "*", "*.jsonl")):
         sid = os.path.basename(fp)
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
             for line in f:
@@ -26,14 +27,15 @@ def scan_claude(year):
                     msg = o.get("message") or {}
                     c = msg.get("content", "")
                     txt = c if isinstance(c, str) else " ".join(p.get("text", "") for p in c if isinstance(p, dict))
-                    rows.append(("Claude Code", sid, dt, role, txt))
+                    rows.append(("Claude Code", sid, dt, role, txt, msg.get("model") or ""))
                 except Exception:
                     pass
     return rows
 
 def scan_codex(year):
     rows = []
-    for fp in glob.glob(os.path.join(HOME, ".codex", "sessions", "**", "*.jsonl"), recursive=True):
+    base = os.environ.get("CODEX_HOME") or os.path.join(HOME, ".codex")
+    for fp in glob.glob(os.path.join(base, "sessions", "**", "*.jsonl"), recursive=True):
         sid = os.path.basename(fp)
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
             for line in f:
@@ -47,8 +49,7 @@ def scan_codex(year):
                     p = o.get("payload") or {}
                     role = p.get("role")
                     if role in ("user", "assistant"):
-                        txt = str(p.get("content", ""))
-                        rows.append(("Codex", sid, dt, role, txt))
+                        rows.append(("Codex", sid, dt, role, str(p.get("content", "")), p.get("model") or ""))
                 except Exception:
                     pass
     return rows
@@ -64,9 +65,57 @@ def scan_gemini_cli(year):
                 if not dt or dt.year != year:
                     continue
                 role = "user" if m.get("type") == "user" or m.get("role") == "user" else "assistant"
-                rows.append(("Gemini CLI", sid, dt, role, str(m.get("content", ""))))
+                rows.append(("Gemini CLI", sid, dt, role, str(m.get("content", "")), m.get("model") or ""))
         except Exception:
             pass
+    return rows
+
+def scan_generic_json(ai, patterns, year):
+    rows = []
+    for pat in patterns:
+        for fp in glob.glob(pat, recursive=True):
+            sid = os.path.basename(fp)
+            try:
+                raw = open(fp, "r", encoding="utf-8", errors="ignore").read()
+                items = [json.loads(l) for l in raw.splitlines() if l.strip()] if fp.endswith(".jsonl") else [json.loads(raw)]
+                for o in items:
+                    msgs = o if isinstance(o, list) else o.get("messages") or o.get("requests") or [o]
+                    for m in msgs:
+                        if not isinstance(m, dict):
+                            continue
+                        dt = _ts(m.get("timestamp") or m.get("createdAt") or m.get("time"))
+                        if not dt or dt.year != year:
+                            continue
+                        r = str(m.get("role") or m.get("type") or "user").lower()
+                        role = "user" if "user" in r or "human" in r else "assistant"
+                        txt = str(m.get("content") or m.get("text") or m.get("message") or "")
+                        rows.append((ai, sid, dt, role, txt, m.get("model") or ""))
+            except Exception:
+                pass
+    return rows
+
+def scan_cursor(year):
+    rows = []
+    db = os.path.join(HOME, "AppData", "Roaming", "Cursor", "User", "globalStorage", "state.vscdb")
+    if not os.path.exists(db):
+        return rows
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        for k, v in con.execute("SELECT key, value FROM ItemTable WHERE key LIKE '%chat%' OR key LIKE '%composer%'"):
+            try:
+                data = json.loads(v)
+                for tab in data.get("tabs", []) if isinstance(data, dict) else []:
+                    for b in tab.get("bubbles", []):
+                        dt = _ts(b.get("createdAt") or b.get("timestamp"))
+                        if not dt or dt.year != year:
+                            continue
+                        role = "user" if b.get("type") == "user" else "assistant"
+                        rows.append(("Cursor", tab.get("tabId") or k, dt, role, str(b.get("text") or ""), b.get("modelType") or ""))
+            except Exception:
+                pass
+        con.close()
+    except Exception:
+        pass
     return rows
 
 def scan_zip(path, year):
@@ -91,11 +140,15 @@ def scan_zip(path, year):
                     role = "user" if r in ("user", "human") else "assistant"
                     parts = (m.get("content") or {}).get("parts", []) if is_gpt else [m.get("text", "")]
                     txt = " ".join(str(x) for x in parts if isinstance(x, str))
-                    rows.append((ai, sid, dt, role, txt))
+                    mdl = ((m.get("metadata") or {}).get("model_slug") or "") if is_gpt else ""
+                    rows.append((ai, sid, dt, role, txt, mdl))
     return rows
 
 def scan_extra(year, zip_paths=()):
-    rows = scan_claude(year) + scan_codex(year) + scan_gemini_cli(year)
+    rows = scan_claude(year) + scan_codex(year) + scan_gemini_cli(year) + scan_cursor(year)
+    rows += scan_generic_json("OpenCode", [os.path.join(HOME, ".local", "share", "opencode", "**", "*.json*"), os.path.join(HOME, ".opencode", "**", "*.json*")], year)
+    rows += scan_generic_json("Droid", [os.path.join(HOME, ".factory", "sessions", "**", "*.json*"), os.path.join(HOME, ".droid", "**", "*.json*")], year)
+    rows += scan_generic_json("Copilot", [os.path.join(HOME, ".copilot", "**", "*.json*")], year)
     for zp in zip_paths:
         rows += scan_zip(zp, year)
     return rows
