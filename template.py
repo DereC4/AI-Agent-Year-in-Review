@@ -45,7 +45,9 @@ h2{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .card{background:#0004;border:1px solid #fff2;border-radius:14px;padding:12px}
 .card b{display:block;font-size:22px;font-weight:900}
 .card small{font-size:11px;opacity:.75}
-.btn{position:relative;z-index:20;align-self:flex-start;background:#fff;color:#000;border:0;padding:10px 18px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer;margin-top:4px}
+.btn{position:relative;z-index:20;background:#fff;color:#000;border:0;padding:10px 16px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer}
+.btns{display:flex;gap:8px;margin-top:4px}
+@media print{body{background:#fff}.deck{box-shadow:none;width:420px;height:760px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.pause,.hint,.btns{display:none}}
 .nav{position:absolute;inset:0;display:flex;z-index:10}
 .nav div{flex:1;cursor:pointer}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
@@ -121,7 +123,7 @@ const slides = [
      <div class="card"><b>${D.streak}d</b><small>Longest streak</small></div>
    </div>
    <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b></p>
-   <button class="btn" id="copy">Copy summary</button>`
+   <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="prt">Print card</button></div>`
 ];
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause");
 slides.forEach((h, i) => {
@@ -192,6 +194,7 @@ document.getElementById("copy").onclick = e => {
   e.target.textContent = "Copied!";
   setTimeout(() => e.target.textContent = "Copy summary", 1500);
 };
+document.getElementById("prt").onclick = e => { e.stopPropagation(); window.print(); };
 onkeydown = e => {
   if (e.key === "ArrowRight") show(idx + 1);
   if (e.key === "ArrowLeft") show(idx - 1);
