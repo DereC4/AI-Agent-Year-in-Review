@@ -31,7 +31,9 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
 .row span:first-child{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{flex:1;height:9px;background:#fff2;border-radius:99px;overflow:hidden}
-.fill{height:100%;background:#fff;border-radius:99px}
+.fill{height:100%;background:#fff;border-radius:99px;transform-origin:left}
+.slide.on .fill{animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .hrs{display:flex;align-items:flex-end;gap:3px;height:78px;padding-top:6px}
 .hrs div,.wk div{flex:1;background:#fff4;border-radius:3px 3px 0 0;min-height:4px}
 .hrs div.pk,.wk div.pk{background:#1DB954}
@@ -47,9 +49,12 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .card b{display:block;font-size:21px;font-weight:900}
 .card small{font-size:11px;opacity:.75}
 .quiz{display:flex;flex-direction:column;gap:8px;position:relative;z-index:20}
-.qbtn{background:#0005;border:1px solid #fff3;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
-.qbtn.ok{background:#1DB954;color:#000;border-color:#1DB954}
-.qbtn.no{background:#ef444444;border-color:#ef4444}
+.qbtn{background:#0005;border:1px solid #fff3;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:transform .18s,background .25s,border-color .25s}
+.qbtn:active{transform:scale(.97)}
+.qbtn.ok{background:#1DB954;color:#000;border-color:#1DB954;animation:pop .35s ease}
+.qbtn.no{background:#ef444444;border-color:#ef4444;animation:shake .35s ease}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .quote{background:#0004;border-left:3px solid #1DB954;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.4;opacity:.92}
 .btn{position:relative;z-index:20;background:#fff;color:#000;border:0;padding:10px 16px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer}
 .btns{display:flex;gap:8px;margin-top:4px;align-items:center}
