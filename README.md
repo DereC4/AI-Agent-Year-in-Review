@@ -63,3 +63,7 @@ Antigravity transcripts provide exact `model`, `input_tokens`, `output_tokens`, 
 - `stats.py` — Brain scanner, transcript parser, models/tokens/projects/skills/domains/diary aggregation
 - `adapters.py` — Normalized readers for Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Droid, Copilot, Hermes, Grok, and export zips
 - `template.py` — Self-contained HTML/CSS/JS story & dashboard renderer
+
+## Credits
+
+[alibnelsayed](https://github.com/alibnelsayed), [buildingopen](https://github.com/buildingopen), [dkullayappa-8483](https://github.com/dkullayappa-8483), [M1w234](https://github.com/M1w234), [nateherkai](https://github.com/nateherkai), [numman-ali](https://github.com/numman-ali), [Dylan-Nihilo](https://github.com/Dylan-Nihilo), [gulivan](https://github.com/gulivan), [tipsai](https://github.com/tipsai), [raoufb3n](https://github.com/raoufb3n), [natedemoss](https://github.com/natedemoss), [LeonardoDaviti](https://github.com/LeonardoDaviti), [ouerf-man](https://github.com/ouerf-man), [LaXnZ](https://github.com/LaXnZ), [technonium](https://github.com/technonium), [0xpratzyy](https://github.com/0xpratzyy), [MPMyburgh](https://github.com/MPMyburgh), [245678000000](https://github.com/245678000000), [otonashi-labs](https://github.com/otonashi-labs), [iamEtornam](https://github.com/iamEtornam), [ameliennbr](https://github.com/ameliennbr), [h0674](https://github.com/h0674), [alex-lenin](https://github.com/alex-lenin), [mikestangdevs](https://github.com/mikestangdevs), [hech765](https://github.com/hech765), [xiaoqianWX](https://github.com/xiaoqianWX)
