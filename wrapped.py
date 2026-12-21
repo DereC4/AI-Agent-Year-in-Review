@@ -1,4 +1,4 @@
-import argparse, json, os, shutil, subprocess, sys, stats, template
+import argparse, functools, http.server, json, os, shutil, socket, subprocess, sys, stats, template
 
 p = argparse.ArgumentParser()
 p.add_argument("-o", "--out", default="wrapped.html")
@@ -9,6 +9,7 @@ p.add_argument("--anon", action="store_true")
 p.add_argument("--json", action="store_true")
 p.add_argument("--cli", action="store_true")
 p.add_argument("--video", action="store_true")
+p.add_argument("--serve", type=int, nargs="?", const=8765)
 a = p.parse_args()
 data = stats.collect(a.year, a.zip, a.anon)
 if a.json:
@@ -34,3 +35,8 @@ if a.video:
 with open(a.out, "w", encoding="utf-8") as f:
     f.write(template.render(data, a.lang))
 print(os.path.abspath(a.out))
+if a.serve:
+    ip = socket.gethostbyname(socket.gethostname())
+    print(f"http://{ip}:{a.serve}/{os.path.basename(a.out)}")
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=os.path.dirname(os.path.abspath(a.out)))
+    http.server.ThreadingHTTPServer(("0.0.0.0", a.serve), h).serve_forever()
