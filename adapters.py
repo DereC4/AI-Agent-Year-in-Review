@@ -159,20 +159,6 @@ def scan_opencode(year):
             con.close()
         except Exception:
             pass
-    for db in glob.glob(os.path.join(HOME, ".cursor", "chats", "*", "*", "store.db")):
-        try:
-            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-            for (blob,) in con.execute("SELECT data FROM blobs"):
-                try:
-                    o = json.loads(blob.decode("utf-8", errors="ignore") if isinstance(blob, bytes) else blob)
-                    dt = _ts(o.get("createdAt") or o.get("timestamp"))
-                    if dt and dt.year == year:
-                        rows.append(("Cursor", os.path.basename(os.path.dirname(db)), dt, "user" if o.get("role") == "user" else "assistant", str(o.get("content") or o.get("text") or ""), ""))
-                except Exception:
-                    pass
-            con.close()
-        except Exception:
-            pass
     return rows
 
 def scan_zip(path, year):
