@@ -80,7 +80,8 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g11{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
 .deck.dash{width:min(1100px,96vw);height:92vh;overflow-y:auto;padding:54px 20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .deck.dash .bars,.deck.dash .nav,.deck.dash .hint,.deck.dash canvas#fx{display:none}
-.deck.dash .slide{position:relative;display:flex;min-height:360px;border-radius:18px;padding:24px;animation:none}
+.deck.dash .slide{position:relative;display:flex;justify-content:flex-start;min-height:420px;border-radius:18px;padding:24px;animation:none}
+.deck.dash .btn{padding:7px 11px;font-size:11px}
 @media print{body{background:#fff}.deck{box-shadow:none;width:480px;height:860px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.ctrl,.hint,.btns{display:none}}
 </style>
 </head>
