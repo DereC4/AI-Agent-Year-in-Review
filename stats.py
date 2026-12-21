@@ -35,7 +35,7 @@ def _user_name():
 
 def _proj(path):
     parts = [p for p in re.split(r"[/\\]+", path.strip("\"'")) if p and ":" not in p]
-    for marker in ("scratch", "Desktop", "Documents", "Projects", "repos", "dev", "src"):
+    for marker in ("GitHub", "github", "scratch", "repos", "Projects", "dev", "src", "Desktop", "Documents"):
         if marker in parts:
             i = parts.index(marker)
             if i + 1 < len(parts):
