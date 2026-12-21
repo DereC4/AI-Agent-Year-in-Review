@@ -10,9 +10,10 @@ def collect(year=2026):
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
     files = glob.glob(os.path.join(BRAIN, "*", ".system_generated", "logs", "transcript.jsonl"))
     prompts, responses, errors, tool_calls, subagents = 0, 0, 0, 0, 0
-    tools, days, words, phrases = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
-    hours = [0] * 24
-    longest = (0, "Untitled session")
+    in_c, out_c, think_c = 0, 0, 0
+    tools, days, words, phrases, exts, cmds = (collections.Counter() for _ in range(6))
+    hours, weekdays = [0] * 24, [0] * 7
+    longest = (0, "Deep work session")
     for fp in files:
         steps, first_p = 0, ""
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
@@ -30,6 +31,7 @@ def collect(year=2026):
                         if dt.year != year:
                             continue
                         hours[dt.hour] += 1
+                        weekdays[dt.weekday()] += 1
                         days[dt.strftime("%Y-%m-%d")] += 1
                     except Exception:
                         pass
@@ -37,6 +39,7 @@ def collect(year=2026):
                     prompts += 1
                     m = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", txt, re.S)
                     clean = (m.group(1) if m else re.sub(r"<[^>]+>", " ", txt)).strip()
+                    in_c += len(clean)
                     if not first_p and clean:
                         first_p = re.sub(r"\s+", " ", clean)[:72]
                     for w in re.findall(r"[a-z]{3,}", clean.lower()):
@@ -44,8 +47,10 @@ def collect(year=2026):
                             words[w] += 1
                 elif t == "PLANNER_RESPONSE":
                     responses += 1
+                    out_c += len(txt)
+                    think_c += len(s.get("thinking") or "")
                     low = txt.lower()
-                    for p in ("let's", "fixed", "done", "got it", "absolutely"):
+                    for p in ("done", "fixed", "got it", "let's", "absolutely"):
                         if p in low:
                             phrases[p] += 1
                 for tc in s.get("tool_calls") or []:
@@ -54,8 +59,27 @@ def collect(year=2026):
                     tool_calls += 1
                     if n == "invoke_subagent":
                         subagents += 1
+                    args = tc.get("arguments") or tc.get("args") or {}
+                    if isinstance(args, str):
+                        try:
+                            args = json.loads(args)
+                        except Exception:
+                            args = {}
+                    if n in ("edit_file", "write_file", "read_file"):
+                        p = (args.get("Path") or args.get("path") or "").strip("\"'")
+                        if "." in os.path.basename(p):
+                            exts["." + os.path.basename(p).rsplit(".", 1)[-1].lower()] += 1
+                    elif n == "run_command":
+                        c = (args.get("CommandLine") or "").strip("\"' ").split()
+                        if c and re.match(r"^[a-zA-Z0-9._-]+$", c[0]):
+                            cmds[c[0].lower()] += 1
         if steps > longest[0]:
             longest = (steps, first_p or "Deep work session")
+    sorted_d = sorted(datetime.date.fromisoformat(d) for d in days)
+    streak, cur = (1, 1) if sorted_d else (0, 0)
+    for i in range(1, len(sorted_d)):
+        cur = cur + 1 if (sorted_d[i] - sorted_d[i - 1]).days == 1 else 1
+        streak = max(streak, cur)
     total_h = sum(hours) or 1
     return {
         "year": year,
@@ -70,10 +94,18 @@ def collect(year=2026):
         "errors": errors,
         "subagents": subagents,
         "top_tools": tools.most_common(6),
+        "top_exts": exts.most_common(6),
+        "top_cmds": cmds.most_common(6),
+        "in_kb": round(in_c / 1024),
+        "out_kb": round(out_c / 1024),
+        "think_kb": round(think_c / 1024),
+        "tokens_k": round((in_c + out_c + think_c) / 4000),
         "hours": hours,
+        "weekdays": weekdays,
         "peak_hour": hours.index(max(hours)),
         "night_pct": round(100 * sum(hours[:5]) / total_h),
         "active_days": len(days),
+        "streak": streak,
         "top_day": days.most_common(1)[0] if days else ("N/A", 0),
         "longest": longest,
         "top_words": words.most_common(8),
