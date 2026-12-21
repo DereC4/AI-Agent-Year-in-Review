@@ -35,9 +35,11 @@ def collect(year=2026):
                         pass
                 if t == "USER_INPUT":
                     prompts += 1
-                    if not first_p and txt.strip():
-                        first_p = re.sub(r"\s+", " ", txt.strip())[:72]
-                    for w in re.findall(r"[a-z]{3,}", txt.lower()):
+                    m = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", txt, re.S)
+                    clean = (m.group(1) if m else re.sub(r"<[^>]+>", " ", txt)).strip()
+                    if not first_p and clean:
+                        first_p = re.sub(r"\s+", " ", clean)[:72]
+                    for w in re.findall(r"[a-z]{3,}", clean.lower()):
                         if w not in STOP:
                             words[w] += 1
                 elif t == "PLANNER_RESPONSE":
