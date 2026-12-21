@@ -37,22 +37,22 @@ def scan_codex(year):
     base = os.environ.get("CODEX_HOME") or os.path.join(HOME, ".codex")
     for sub in ("sessions", "archived_sessions"):
         for fp in glob.glob(os.path.join(base, sub, "**", "*.jsonl"), recursive=True):
-        sid = os.path.basename(fp)
-        with open(fp, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                if not line.strip():
-                    continue
-                try:
-                    o = json.loads(line)
-                    dt = _ts(o.get("timestamp"))
-                    if not dt or dt.year != year:
+            sid = os.path.basename(fp)
+            with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    if not line.strip():
                         continue
-                    p = o.get("payload") or {}
-                    role = p.get("role")
-                    if role in ("user", "assistant"):
-                        rows.append(("Codex", os.path.basename(fp), dt, role, str(p.get("content", "")), p.get("model") or ""))
-                except Exception:
-                    pass
+                    try:
+                        o = json.loads(line)
+                        dt = _ts(o.get("timestamp"))
+                        if not dt or dt.year != year:
+                            continue
+                        p = o.get("payload") or {}
+                        role = p.get("role")
+                        if role in ("user", "assistant"):
+                            rows.append(("Codex", sid, dt, role, str(p.get("content", "")), p.get("model") or ""))
+                    except Exception:
+                        pass
     return rows
 
 def scan_gemini_cli(year):
