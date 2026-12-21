@@ -50,6 +50,7 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .card small{font-size:11px;opacity:.75}
 .pack{position:relative;height:150px;z-index:20;cursor:pointer}
 .pcard{position:absolute;inset:0;background:linear-gradient(145deg,#1c1c24,#111116);border:1px solid #fff3;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px #0008;transition:transform .28s,opacity .28s}
+.pcard.away{transform:translateX(115%) rotate(10deg)!important;opacity:0}
 .quiz{display:flex;flex-direction:column;gap:8px;position:relative;z-index:20}
 .qbtn{background:#0005;border:1px solid #fff3;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:transform .18s,background .25s,border-color .25s}
 .qbtn:active{transform:scale(.97)}
@@ -268,13 +269,17 @@ if (pack) {
   let pi = 0;
   pack.onclick = e => {
     e.stopPropagation();
-    const cs = [...pack.querySelectorAll(".pcard")];
+    const cs = [...pack.querySelectorAll(".pcard")], front = cs[pi];
+    front.classList.add("away");
     pi = (pi + 1) % cs.length;
-    cs.forEach((c, i) => {
-      const o = (i - pi + cs.length) % cs.length;
-      c.style.transform = `translateY(${o*4}px) scale(${1-o*.03})`;
-      c.style.zIndex = cs.length - o;
-    });
+    setTimeout(() => {
+      front.classList.remove("away");
+      cs.forEach((c, i) => {
+        const o = (i - pi + cs.length) % cs.length;
+        c.style.transform = `translateY(${o*4}px) scale(${1-o*.03})`;
+        c.style.zIndex = cs.length - o;
+      });
+    }, 220);
   };
 }
 document.querySelectorAll(".qbtn").forEach(b => b.onclick = e => {
