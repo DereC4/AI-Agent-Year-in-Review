@@ -1,7 +1,7 @@
 import collections, datetime, glob, json, os, re
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
-STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should".split())
+STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
 
 def collect(year=2026):
     dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
