@@ -5,7 +5,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Antigravity Wrapped {{YEAR}}</title>
+<title>AI Agent Year in Review {{YEAR}}</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#09090b;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;display:grid;place-items:center;overflow:hidden;user-select:none}
@@ -304,7 +304,7 @@ document.getElementById("prev").onclick = () => show(idx - 1);
 document.getElementById("next").onclick = () => show(idx + 1);
 document.getElementById("copy").onclick = e => {
   e.stopPropagation();
-  navigator.clipboard.writeText(`Antigravity Wrapped ${D.year}: ${persona} (${rel}) | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens (~$${D.api_cost}) | ${D.streak}d streak`);
+  navigator.clipboard.writeText(`AI Agent Year in Review ${D.year}: ${persona} (${rel}) | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens (~$${D.api_cost}) | ${D.streak}d streak`);
   e.target.textContent = "Copied!";
   setTimeout(() => e.target.textContent = "Copy", 1500);
 };
@@ -345,8 +345,8 @@ const exportPng = (w, h) => {
   });
   x.fillStyle = "rgba(255,255,255,.9)"; x.font = `600 ${Math.round(32*s)}px system-ui`;
   x.fillText(`Top tool: ${D.top_tools[0]?.[0] || "N/A"}  ·  Top ext: ${D.top_exts[0]?.[0] || "N/A"}  ·  ${D.streak}d streak`, 80, Math.round(1260*s));
-  x.fillStyle = "rgba(255,255,255,.5)"; x.font = `700 ${Math.round(26*s)}px system-ui`; x.fillText("ANTIGRAVITY WRAPPED", 80, h - 80);
-  const a = document.createElement("a"); a.download = `antigravity-wrapped-${D.year}-${w}x${h}.png`; a.href = cv.toDataURL("image/png"); a.click();
+  x.fillStyle = "rgba(255,255,255,.5)"; x.font = `700 ${Math.round(26*s)}px system-ui`; x.fillText("AI AGENT YEAR IN REVIEW", 80, h - 80);
+  const a = document.createElement("a"); a.download = `ai-agent-year-in-review-${D.year}-${w}x${h}.png`; a.href = cv.toDataURL("image/png"); a.click();
 };
 document.getElementById("png").onclick = e => { e.stopPropagation(); exportPng(1080, 1920); };
 document.getElementById("sq").onclick = e => { e.stopPropagation(); exportPng(1080, 1080); };
@@ -365,9 +365,9 @@ show(0);
 """
 
 I18N = {
-    "en": {"title": "Antigravity Wrapped", "intro": "Your year in the agent seat."},
-    "es": {"title": "Antigravity Wrapped", "intro": "Tu año con el agente."},
-    "zh": {"title": "Antigravity 年度总结", "intro": "你的 AI 编程年度回顾。"},
+    "en": {"title": "AI Agent Year in Review", "intro": "Your year in the agent seat."},
+    "es": {"title": "AI Agent Year in Review", "intro": "Tu año con el agente."},
+    "zh": {"title": "AI Agent 年度总结", "intro": "你的 AI 编程年度回顾。"},
 }
 
 def render(data, lang="en"):

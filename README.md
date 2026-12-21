@@ -1,4 +1,4 @@
-# Antigravity Wrapped
+# AI Agent Year in Review
 
 Local-first, zero-dependency year-in-review generator for Antigravity and other local AI coding tools. Reads session logs from disk and outputs a single self-contained HTML story deck (`wrapped.html`).
 
