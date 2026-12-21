@@ -53,6 +53,15 @@ def collect(year=2026, zip_paths=(), anon=False):
     hours, weekdays = [0] * 24, [0] * 7
     longest, first_ever = (0, "Deep work session"), None
     ai_prompts, ai_sessions = collections.Counter({"Antigravity": 0}), {"Antigravity": set(os.path.basename(d) for d in y_dirs)}
+    for b in (BRAIN, CLI_BRAIN, IDE_BRAIN):
+        cdir = os.path.join(os.path.dirname(b), "conversations")
+        for cf in glob.glob(os.path.join(cdir, "*.pb")) + glob.glob(os.path.join(cdir, "*.db")):
+            dt = datetime.datetime.fromtimestamp(os.path.getmtime(cf))
+            sid = os.path.splitext(os.path.basename(cf))[0]
+            if dt.year == year and sid not in ai_sessions["Antigravity"]:
+                ai_sessions["Antigravity"].add(sid)
+                mtimes.append(dt)
+                months[dt.strftime("%b")] += 1
     day_ais = collections.defaultdict(set)
     for fp in files:
         steps, first_p, prev_dt = 0, "", None
