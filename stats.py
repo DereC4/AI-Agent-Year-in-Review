@@ -1,0 +1,79 @@
+import collections, datetime, glob, json, os, re
+
+BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
+STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should".split())
+
+def collect(year=2026):
+    dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
+    y_dirs = [d for d in dirs if datetime.datetime.fromtimestamp(os.path.getmtime(d)).year == year]
+    mtimes = [datetime.datetime.fromtimestamp(os.path.getmtime(d)) for d in y_dirs]
+    artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
+    files = glob.glob(os.path.join(BRAIN, "*", ".system_generated", "logs", "transcript.jsonl"))
+    prompts, responses, errors, tool_calls, subagents = 0, 0, 0, 0, 0
+    tools, days, words, phrases = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
+    hours = [0] * 24
+    longest = (0, "Untitled session")
+    for fp in files:
+        steps, first_p = 0, ""
+        with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                s = json.loads(line)
+                steps += 1
+                t, txt = s.get("type"), s.get("content") or ""
+                if s.get("status") == "ERROR":
+                    errors += 1
+                if ca := s.get("created_at"):
+                    try:
+                        dt = datetime.datetime.fromisoformat(ca.replace("Z", "+00:00")).astimezone()
+                        if dt.year != year:
+                            continue
+                        hours[dt.hour] += 1
+                        days[dt.strftime("%Y-%m-%d")] += 1
+                    except Exception:
+                        pass
+                if t == "USER_INPUT":
+                    prompts += 1
+                    if not first_p and txt.strip():
+                        first_p = re.sub(r"\s+", " ", txt.strip())[:72]
+                    for w in re.findall(r"[a-z]{3,}", txt.lower()):
+                        if w not in STOP:
+                            words[w] += 1
+                elif t == "PLANNER_RESPONSE":
+                    responses += 1
+                    low = txt.lower()
+                    for p in ("let's", "fixed", "done", "got it", "absolutely"):
+                        if p in low:
+                            phrases[p] += 1
+                for tc in s.get("tool_calls") or []:
+                    n = tc.get("name") or "unknown"
+                    tools[n] += 1
+                    tool_calls += 1
+                    if n == "invoke_subagent":
+                        subagents += 1
+        if steps > longest[0]:
+            longest = (steps, first_p or "Deep work session")
+    total_h = sum(hours) or 1
+    return {
+        "year": year,
+        "total_convos": len(y_dirs),
+        "transcript_convos": len(files),
+        "artifacts": artifacts,
+        "first_date": min(mtimes).strftime("%b %d") if mtimes else "N/A",
+        "last_date": max(mtimes).strftime("%b %d") if mtimes else "N/A",
+        "prompts": prompts,
+        "responses": responses,
+        "tool_calls": tool_calls,
+        "errors": errors,
+        "subagents": subagents,
+        "top_tools": tools.most_common(6),
+        "hours": hours,
+        "peak_hour": hours.index(max(hours)),
+        "night_pct": round(100 * sum(hours[:5]) / total_h),
+        "active_days": len(days),
+        "top_day": days.most_common(1)[0] if days else ("N/A", 0),
+        "longest": longest,
+        "top_words": words.most_common(8),
+        "phrases": phrases.most_common(5),
+    }
