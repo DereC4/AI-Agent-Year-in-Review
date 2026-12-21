@@ -73,7 +73,7 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
 <body>
 <div class="deck" id="deck">
   <div class="bars" id="bars"></div>
-  <div class="ctrl"><button id="pause" title="Pause (Space/P)">❚❚</button></div>
+  <div class="ctrl"><button id="mute" title="Sound (M)">🔇</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
   <canvas id="fx"></canvas>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
   <div class="hint">Tap left / right · Space/P pause</div>
@@ -148,7 +148,20 @@ const slides = [
    <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b> · ${D.streak}d streak</p>
    <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="prt">Print card</button></div>`
 ];
-const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause");
+const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
+let ac, muted = true;
+const chime = i => {
+  if (muted) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const f = [261.6,293.7,329.6,349.2,392,440,493.9,523.3,587.3,659.3][i % 10];
+  [f, f * 1.5].forEach((freq, k) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = k ? "triangle" : "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.05, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + .45);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .45);
+  });
+};
 slides.forEach((h, i) => {
   const b = document.createElement("div"); b.className = "bar"; b.innerHTML = "<i></i>"; bars.appendChild(b);
   const s = document.createElement("div"); s.className = `slide g${i}`; s.innerHTML = h; deck.appendChild(s);
@@ -200,6 +213,7 @@ const show = n => {
     if (i === idx) b.classList.add("on");
   });
   if (idx === slides.length - 1) burst();
+  chime(idx);
   resetTimer();
 };
 const togglePause = () => {
@@ -214,7 +228,11 @@ document.querySelectorAll(".qbtn").forEach(b => b.onclick = e => {
   b.classList.add(v === D.est_hours ? "ok" : "no");
   document.getElementById("qres").innerHTML = `Exact active time: <b>${D.est_hours} hours</b> across ${D.active_days} logged days.`;
 });
+muteBtn.onclick = e => { e.stopPropagation(); muted = !muted; muteBtn.textContent = muted ? "🔇" : "🔊"; if (!muted) chime(idx); };
 pauseBtn.onclick = e => { e.stopPropagation(); togglePause(); };
+let hold = false;
+document.querySelector(".nav").onpointerdown = () => { if (!paused) { hold = true; togglePause(); } };
+onpointerup = () => { if (hold) { hold = false; togglePause(); } };
 document.getElementById("prev").onclick = () => show(idx - 1);
 document.getElementById("next").onclick = () => show(idx + 1);
 document.getElementById("copy").onclick = e => {
@@ -228,6 +246,7 @@ onkeydown = e => {
   if (e.key === "ArrowRight") show(idx + 1);
   if (e.key === "ArrowLeft") show(idx - 1);
   if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
+  if (e.key.toLowerCase() === "m") muteBtn.click();
 };
 show(0);
 </script>
