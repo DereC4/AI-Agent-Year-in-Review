@@ -139,8 +139,9 @@ const rawSlides = [
      <div class="card"><b>${D.in_kb} KB</b><small>Your prompts</small></div>
      <div class="card"><b>${D.out_kb} KB</b><small>Agent replies</small></div>
      <div class="card"><b>${D.think_kb} KB</b><small>Hidden reasoning</small></div>
-     <div class="card"><b>${D.top_models[0]?.[0] || "Gemini"}</b><small>Top model</small></div>
-   </div>`,
+     <div class="card"><b>${D.cache_m || 0}M</b><small>Cache read tokens</small></div>
+   </div>
+   <div class="chips">${D.top_models.map(([m,v]) => `<span class="chip">${m} · ${v}</span>`).join("")}</div>`,
   D.top_projs.length ? `<div class="tag">Top projects pack</div>
    <h2>Tap card to cycle top 5</h2>
    <div class="pack" id="pack">${D.top_projs.map(([p,v], i) => `<div class="pcard" style="transform:translateY(${i*4}px) scale(${1-i*.03});z-index:${10-i}"><div class="tag">#${i+1} Workspace</div><h2>${p}</h2><small>${fmt(v)} file touches</small></div>`).join("")}</div>

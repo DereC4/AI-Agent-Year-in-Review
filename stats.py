@@ -26,6 +26,7 @@ def collect(year=2026, zip_paths=(), anon=False):
     files = glob.glob(os.path.join(BRAIN, "*", ".system_generated", "logs", "transcript.jsonl"))
     prompts, responses, errors, subagents, media_cnt, swear_cnt = 0, 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
+    tok_in, tok_out, tok_cache = 0, 0, 0
     tools, days, words, phrases, exts, cmds, deleg, projs, skills, models, swears_by_day = (collections.Counter() for _ in range(11))
     hours, weekdays = [0] * 24, [0] * 7
     longest, first_ever = (0, "Deep work session"), None
@@ -88,7 +89,10 @@ def collect(year=2026, zip_paths=(), anon=False):
                     responses += 1
                     out_c += len(txt)
                     think_c += len(s.get("thinking") or "")
-                    models["Antigravity (Gemini)"] += 1
+                    tok_in += s.get("input_tokens") or 0
+                    tok_out += s.get("output_tokens") or 0
+                    tok_cache += s.get("cache_read_tokens") or 0
+                    models[s.get("model") or "Antigravity"] += 1
                     low = txt.lower()
                     for p in ("done", "fixed", "got it", "let's", "absolutely"):
                         if p in low:
@@ -152,9 +156,10 @@ def collect(year=2026, zip_paths=(), anon=False):
         cur = cur + 1 if (sorted_d[i] - sorted_d[i - 1]).days == 1 else 1
         streak = max(streak, cur)
     total_h = sum(hours) or 1
+    total_tok = (tok_in + tok_out) or round((in_c + out_c + think_c) / 4)
     top_m = (models.most_common(1)[0][0] if models else "gemini").lower()
     in_r, out_r = next((v for k, v in PRICES.items() if k in top_m), (3.0, 15.0))
-    api_cost = round(((in_c / 4) * in_r + ((out_c + think_c) / 4) * out_r) / 1_000_000, 2)
+    api_cost = round(((tok_in or in_c / 4) * in_r + (tok_out or (out_c + think_c) / 4) * out_r) / 1_000_000, 2)
     by_ai = sorted([[ai, len(sids), ai_prompts[ai]] for ai, sids in ai_sessions.items()], key=lambda x: x[1] + x[2], reverse=True)
     tool_calls = sum(tools.values())
     domains = sorted([[d, sum(words[k] for k in ks)] for d, ks in DOMAINS.items()], key=lambda x: x[1], reverse=True)
@@ -204,7 +209,8 @@ def collect(year=2026, zip_paths=(), anon=False):
         "in_kb": round(in_c / 1024),
         "out_kb": round(out_c / 1024),
         "think_kb": round(think_c / 1024),
-        "tokens_k": round((in_c + out_c + think_c) / 4000),
+        "tokens_k": round(total_tok / 1000),
+        "cache_m": round(tok_cache / 1_000_000, 1),
         "api_cost": api_cost,
         "est_hours": round(active_mins / 60, 1),
         "hours": hours,
