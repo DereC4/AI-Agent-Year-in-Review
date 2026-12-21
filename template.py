@@ -37,6 +37,8 @@ h2{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .wk{display:flex;align-items:flex-end;gap:6px;height:44px}
 .wk-lbl{display:flex;gap:6px;font-size:10px;opacity:.65;text-align:center}
 .wk-lbl span{flex:1}
+.hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:4px}
+.hm i{display:block;aspect-ratio:1;border-radius:4px;background:#1DB954}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{background:#fff2;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -73,6 +75,7 @@ const maxTool = Math.max(1, D.top_tools[0]?.[1] || 1);
 const maxExt = Math.max(1, D.top_exts[0]?.[1] || 1);
 const maxHr = Math.max(1, ...D.hours);
 const maxWk = Math.max(1, ...D.weekdays);
+const maxDay = Math.max(1, ...D.daily.map(([,v]) => v));
 const pkWk = D.weekdays.indexOf(maxWk);
 const wDays = ["M","T","W","T","F","S","S"];
 const persona = D.night_pct >= 20 ? "Night-Owl Modsmith" : "Daylight Builder";
@@ -102,7 +105,8 @@ const slides = [
    <div class="hrs">${D.hours.map((v,i) => `<div class="${i===D.peak_hour?"pk":""}" style="height:${Math.max(5,Math.round(100*v/maxHr))}%" title="${hr(i)}: ${v}"></div>`).join("")}</div>
    <div class="wk">${D.weekdays.map((v,i) => `<div class="${i===pkWk?"pk":""}" style="height:${Math.max(8,Math.round(100*v/maxWk))}%"></div>`).join("")}</div>
    <div class="wk-lbl">${wDays.map(d => `<span>${d}</span>`).join("")}</div>
-   <p class="sub"><b>${D.night_pct}%</b> between 12–5 AM · Top day: <b>${D.top_day[0]}</b> (${fmt(D.top_day[1])})</p>`,
+   <div class="hm">${D.daily.map(([d,v]) => `<i style="opacity:${(0.2 + 0.8 * v / maxDay).toFixed(2)}" title="${d}: ${v} steps"></i>`).join("")}</div>
+   <p class="sub"><b>${D.night_pct}%</b> 12–5 AM · <b>${D.turns_per_prompt}×</b> turns/prompt · <b>${D.err_pct}%</b> error rate</p>`,
   `<div class="tag">Lore & obsessions</div>
    <h2>Longest run: ${fmt(D.longest[0])} steps</h2>
    <p class="sub">"${D.longest[1].replace(/</g,"&lt;")}"</p>
