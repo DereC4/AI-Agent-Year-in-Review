@@ -2,6 +2,17 @@ import collections, datetime, glob, json, os, re, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
+SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|annoying|bruh)\b", re.I)
+PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "gpt": (2.5, 10.0), "o1": (15.0, 60.0), "o3": (10.0, 40.0), "codex": (1.5, 6.0)}
+
+def _proj(path):
+    parts = [p for p in re.split(r"[/\\]+", path.strip("\"'")) if p and ":" not in p]
+    for marker in ("scratch", "Desktop", "Documents", "Projects", "repos", "dev", "src"):
+        if marker in parts:
+            i = parts.index(marker)
+            if i + 1 < len(parts):
+                return parts[i + 1]
+    return parts[-2] if len(parts) >= 2 else ""
 
 def collect(year=2026, zip_paths=()):
     dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
@@ -11,13 +22,13 @@ def collect(year=2026, zip_paths=()):
     month_order = [datetime.date(year, m, 1).strftime("%b") for m in range(1, 13) if datetime.date(year, m, 1).strftime("%b") in months]
     artifacts = sum(1 for d in y_dirs for f in glob.glob(os.path.join(d, "*.md")))
     files = glob.glob(os.path.join(BRAIN, "*", ".system_generated", "logs", "transcript.jsonl"))
-    prompts, responses, errors, tool_calls, subagents = 0, 0, 0, 0, 0
+    prompts, responses, errors, subagents, media_cnt, swear_cnt = 0, 0, 0, 0, 0, 0
     in_c, out_c, think_c, active_mins = 0, 0, 0, 0.0
-    tools, days, words, phrases, exts, cmds, deleg = (collections.Counter() for _ in range(7))
-    ai_prompts, ai_sessions = collections.Counter({"Antigravity": 0}), {"Antigravity": set(os.path.basename(d) for d in y_dirs)}
-    day_ais = collections.defaultdict(set)
+    tools, days, words, phrases, exts, cmds, deleg, projs, skills, models, swears_by_day = (collections.Counter() for _ in range(11))
     hours, weekdays = [0] * 24, [0] * 7
     longest, first_ever = (0, "Deep work session"), None
+    ai_prompts, ai_sessions = collections.Counter({"Antigravity": 0}), {"Antigravity": set(os.path.basename(d) for d in y_dirs)}
+    day_ais = collections.defaultdict(set)
     for fp in files:
         steps, first_p, prev_dt = 0, "", None
         with open(fp, "r", encoding="utf-8", errors="ignore") as f:
@@ -29,6 +40,8 @@ def collect(year=2026, zip_paths=()):
                 t, txt = s.get("type"), s.get("content") or ""
                 if s.get("status") == "ERROR":
                     errors += 1
+                if s.get("media"):
+                    media_cnt += len(s.get("media"))
                 dt = None
                 if ca := s.get("created_at"):
                     try:
@@ -53,6 +66,13 @@ def collect(year=2026, zip_paths=()):
                     m = re.search(r"<USER_REQUEST>(.*?)</USER_REQUEST>", txt, re.S)
                     clean = (m.group(1) if m else re.sub(r"<[^>]+>", " ", txt)).strip()
                     in_c += len(clean)
+                    sw = len(SWEARS.findall(clean))
+                    if sw:
+                        swear_cnt += sw
+                        if dt:
+                            swears_by_day[dt.strftime("%Y-%m-%d")] += sw
+                    for sc in re.findall(r"(?:^|\s)(/[a-zA-Z0-9_-]{2,})", clean):
+                        skills[sc] += 1
                     if clean:
                         snip = re.sub(r"\s+", " ", clean)[:72]
                         if not first_p:
@@ -66,6 +86,7 @@ def collect(year=2026, zip_paths=()):
                     responses += 1
                     out_c += len(txt)
                     think_c += len(s.get("thinking") or "")
+                    models["Antigravity (Gemini)"] += 1
                     low = txt.lower()
                     for p in ("done", "fixed", "got it", "let's", "absolutely"):
                         if p in low:
@@ -73,7 +94,6 @@ def collect(year=2026, zip_paths=()):
                 for tc in s.get("tool_calls") or []:
                     n = tc.get("name") or "unknown"
                     tools[n] += 1
-                    tool_calls += 1
                     if n == "invoke_subagent":
                         subagents += 1
                     if n in ("invoke_subagent", "schedule", "manage_task", "swarm", "run_workflow"):
@@ -86,15 +106,22 @@ def collect(year=2026, zip_paths=()):
                             args = {}
                     if n in ("edit_file", "write_file", "read_file"):
                         p = (args.get("Path") or args.get("path") or "").strip("\"'")
+                        if "skills" in p.lower() and p.lower().endswith("skill.md"):
+                            parts = re.split(r"[/\\]+", p)
+                            if len(parts) >= 2:
+                                skills["skill:" + parts[-2]] += 1
                         if "." in os.path.basename(p):
                             exts["." + os.path.basename(p).rsplit(".", 1)[-1].lower()] += 1
+                        pr = _proj(p)
+                        if pr and pr not in (".gemini", "brain", "antigravity"):
+                            projs[pr] += 1
                     elif n == "run_command":
                         c = (args.get("CommandLine") or "").strip("\"' ").split()
                         if c and re.match(r"^[a-zA-Z0-9._-]+$", c[0]):
                             cmds[c[0].lower()] += 1
         if steps > longest[0]:
             longest = (steps, first_p or "Deep work session")
-    for ai, sid, dt, role, txt in adapters.scan_extra(year, zip_paths):
+    for ai, sid, dt, role, txt, mdl in adapters.scan_extra(year, zip_paths):
         ai_sessions.setdefault(ai, set()).add(sid)
         dkey = dt.strftime("%Y-%m-%d")
         hours[dt.hour] += 1
@@ -105,26 +132,34 @@ def collect(year=2026, zip_paths=()):
             prompts += 1
             ai_prompts[ai] += 1
             in_c += len(txt)
+            sw = len(SWEARS.findall(txt))
+            if sw:
+                swear_cnt += sw
+                swears_by_day[dkey] += sw
             for w in re.findall(r"[a-z]{3,}", txt.lower()):
                 if w not in STOP:
                     words[w] += 1
         else:
             responses += 1
             out_c += len(txt)
+            if mdl:
+                models[mdl] += 1
     sorted_d = sorted(datetime.date.fromisoformat(d) for d in days)
     streak, cur = (1, 1) if sorted_d else (0, 0)
     for i in range(1, len(sorted_d)):
         cur = cur + 1 if (sorted_d[i] - sorted_d[i - 1]).days == 1 else 1
         streak = max(streak, cur)
     total_h = sum(hours) or 1
-    api_cost = round(((in_c / 4) * 3 + ((out_c + think_c) / 4) * 15) / 1_000_000, 2)
+    top_m = (models.most_common(1)[0][0] if models else "gemini").lower()
+    in_r, out_r = next((v for k, v in PRICES.items() if k in top_m), (3.0, 15.0))
+    api_cost = round(((in_c / 4) * in_r + ((out_c + think_c) / 4) * out_r) / 1_000_000, 2)
     by_ai = sorted([[ai, len(sids), ai_prompts[ai]] for ai, sids in ai_sessions.items()], key=lambda x: x[1] + x[2], reverse=True)
-    crossovers = sum(1 for v in day_ais.values() if len(v) > 1)
+    tool_calls = sum(tools.values())
     return {
         "year": year,
         "total_convos": sum(len(s) for s in ai_sessions.values()),
         "by_ai": by_ai,
-        "crossovers": crossovers,
+        "crossovers": sum(1 for v in day_ais.values() if len(v) > 1),
         "transcript_convos": len(files),
         "artifacts": artifacts,
         "months": [(m, months[m]) for m in month_order],
@@ -136,10 +171,16 @@ def collect(year=2026, zip_paths=()):
         "tool_calls": tool_calls,
         "errors": errors,
         "subagents": subagents,
+        "media_cnt": media_cnt,
+        "swear_cnt": swear_cnt,
+        "swears_by_day": sorted(swears_by_day.items()),
         "delegations": deleg.most_common(4),
         "top_tools": tools.most_common(6),
         "top_exts": exts.most_common(6),
         "top_cmds": cmds.most_common(6),
+        "top_projs": projs.most_common(5),
+        "top_skills": skills.most_common(5),
+        "top_models": models.most_common(4),
         "in_kb": round(in_c / 1024),
         "out_kb": round(out_c / 1024),
         "think_kb": round(think_c / 1024),
