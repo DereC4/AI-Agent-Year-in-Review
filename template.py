@@ -1,4 +1,4 @@
-import json
+import json, os
 
 HTML = """<!DOCTYPE html>
 <html lang="en">
@@ -104,7 +104,7 @@ canvas#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 </div>
 <script>
 const Q = new URLSearchParams(location.search);
-const D = Q.get("demo") === "1" ? {year:2026,user:"Alex",total_convos:312,bg_sessions:40,by_ai:[["Antigravity",210,940],["Claude Code",68,310],["Codex",34,120]],crossovers:19,artifacts:24,months:[["Sep",42],["Oct",78],["Nov",112],["Dec",80]],first_date:"Sep 01",last_date:"Dec 21",first_prompt:["Sep 01","Build a minimal local dashboard"],prompts:1370,responses:3920,tool_calls:4210,errors:38,subagents:14,media_cnt:44,swear_cnt:9,no_cnt:52,slang_cnt:31,daily_toks:[["2026-12-01",120000],["2026-12-02",290000],["2026-12-03",410000]],delegations:[["manage_task",180],["invoke_subagent",14]],top_tools:[["run_command",1400],["read_file",620],["edit_file",490],["search_web",310]],top_exts:[[".py",310],[".ts",240],[".json",120]],top_cmds:[["python",210],["git",145],["npm",98]],top_projs:[["agent-kit",320],["cli-tools",180],["docs-site",95]],top_skills:[["/plan",18],["/boost",9]],top_models:[["Gemini 4 Hydrogen (Medium)",1800],["Claude Sonnet 5.5 (Low)",620]],domains:[["Systems & CLI",410],["Web & UI",290],["Minecraft",110]],in_kb:420,out_kb:890,think_kb:410,tokens_k:64200,cache_m:210.4,cache_pct:82,lines_written:4820,mcp_calls:26,api_cost:94.5,est_hours:41.2,hours:[80,60,40,10,5,2,10,30,90,180,240,260,210,190,280,310,390,290,180,140,160,220,170,110],weekdays:[610,720,540,490,630,380,450],peak_hour:16,night_pct:14,active_days:48,streak:19,daily:[["2026-12-01",140],["2026-12-02",280],["2026-12-03",390]],turns_per_prompt:2.9,err_pct:0.9,top_day:["2026-12-03",390],longest:[640,"Refactor the pipeline cleanly"],top_words:[["python",140],["build",110],["test",95]],phrases:[["done",84],["fixed",31]]} : {{DATA}};
+const D = Q.get("demo") === "1" ? {{DEMO}} : {{DATA}};
 const L = {{LABELS}};
 const fmt = n => Number(n).toLocaleString();
 const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
@@ -404,4 +404,6 @@ I18N = {
 
 def render(data, lang="en"):
     lbl = I18N.get(lang, I18N["en"])
-    return HTML.replace("{{YEAR}}", str(data["year"])).replace("{{DATA}}", json.dumps(data)).replace("{{LABELS}}", json.dumps(lbl))
+    demo_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo.json")
+    demo = json.load(open(demo_p, "r", encoding="utf-8")) if os.path.exists(demo_p) else data
+    return HTML.replace("{{YEAR}}", str(data["year"])).replace("{{DEMO}}", json.dumps(demo)).replace("{{DATA}}", json.dumps(data)).replace("{{LABELS}}", json.dumps(lbl))
