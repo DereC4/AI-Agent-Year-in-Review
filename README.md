@@ -2,6 +2,8 @@
 
 Local-first, zero-dependency year-in-review generator for Antigravity and other local AI coding tools. Reads session logs from disk and outputs a single self-contained HTML story deck (`wrapped.html`).
 
+Live demo (sample data): [wrapped.derekchen.dev](https://wrapped.derekchen.dev)
+
 ## Requirements
 
 - Python 3.10+ (standard library only, no `pip install` needed; optional `ffmpeg` for `--video`)
