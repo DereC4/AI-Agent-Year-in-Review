@@ -14,7 +14,7 @@ try:
 except Exception:
     PRICES = {"gemini": [1.5, 7.5, 0.075], "claude": [2.0, 10.0, 0.1], "opus": [4.0, 20.0, 0.2]}
 DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
-CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
+CODENAMES = ["Corvo Attano", "Emily Kaldwin", "Daud", "Billie Lurk", "The Outsider"]
 
 _REMOTE_CACHE = None
 
