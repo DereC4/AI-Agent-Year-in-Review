@@ -49,7 +49,7 @@
     ],
     [
       "Aug",
-      41
+      50
     ],
     [
       "Sep",
@@ -68,14 +68,14 @@
       55
     ]
   ],
-  "first_date": "Sep 20",
+  "first_date": "May 02",
   "last_date": "Dec 21",
   "first_prompt": [
-    "Sep 20",
+    "May 02",
     "Despite everything, it's still you."
   ],
-  "prompts": 3238,
-  "responses": 2980,
+  "prompts": 4103,
+  "responses": 8616,
   "tool_calls": 2947,
   "errors": 38,
   "subagents": 10,
@@ -766,7 +766,7 @@
       1087
     ]
   ],
-  "turns_per_prompt": 0.9,
+  "turns_per_prompt": 2.1,
   "err_pct": 1.3,
   "top_day": [
     "2026-10-02",
@@ -806,7 +806,7 @@
       93
     ],
     [
-      "any",
+      "python",
       91
     ]
   ],
