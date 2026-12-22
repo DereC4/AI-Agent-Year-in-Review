@@ -288,7 +288,7 @@ def collect(year=2026, zip_paths=(), anon=False):
     top_projs = projs.most_common(5)
     if anon:
         top_projs = [(CODENAMES[i % len(CODENAMES)], v) for i, (_, v) in enumerate(top_projs)]
-        first_prompt = (first_ever[0].strftime("%b %d"), "[redacted]") if first_ever else ("N/A", "")
+        first_prompt = (min(mtimes).strftime("%b %d") if mtimes else "N/A", "Despite everything, it's still you.")
         longest = (longest[0], "[redacted]")
     else:
         first_prompt = (first_ever[0].strftime("%b %d"), first_ever[1]) if first_ever else ("N/A", "")
