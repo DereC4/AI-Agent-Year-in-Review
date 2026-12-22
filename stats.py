@@ -1,4 +1,4 @@
-import collections, datetime, getpass, glob, json, os, re, sqlite3, subprocess, adapters
+import collections, datetime, getpass, glob, json, os, re, sqlite3, subprocess, urllib.request, adapters
 
 BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 CLI_BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
@@ -16,10 +16,37 @@ except Exception:
 DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
 CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
 
+_REMOTE_CACHE = None
+
+def _fetch_price(ml):
+    global _REMOTE_CACHE
+    if _REMOTE_CACHE is None:
+        try:
+            url = "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+            _REMOTE_CACHE = json.loads(urllib.request.urlopen(url, timeout=8).read())
+        except Exception:
+            _REMOTE_CACHE = {}
+    hit = next((_REMOTE_CACHE.get(p + ml) for p in ("", "gemini/", "vertex_ai/", "anthropic.", "openai/") if isinstance(_REMOTE_CACHE.get(p + ml), dict)), None)
+    if hit and hit.get("input_cost_per_token"):
+        rate = [round(hit["input_cost_per_token"] * 1e6, 4), round((hit.get("output_cost_per_token") or 0) * 1e6, 4), round((hit.get("cache_read_input_token_cost") or 0) * 1e6, 4)]
+        PRICES[ml] = rate
+        try:
+            doc = json.load(open(PRICES_FILE, "r", encoding="utf-8")) if os.path.exists(PRICES_FILE) else {"models": {}}
+            doc["models"][ml] = rate
+            doc["as_of"] = datetime.date.today().isoformat()
+            json.dump(doc, open(PRICES_FILE, "w", encoding="utf-8"), indent=2)
+        except Exception:
+            pass
+        return rate
+    return None
+
 def _rate(m):
     ml = re.sub(r"(-tiered)?-(low|medium|high)$", "", (m or "gemini").lower())
     if ml in PRICES:
         return PRICES[ml]
+    found = _fetch_price(ml)
+    if found:
+        return found
     return next((v for k, v in PRICES.items() if k in ml), [2.0, 10.0, 0.1])
 
 def _human_model(m):

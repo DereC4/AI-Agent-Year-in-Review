@@ -46,7 +46,7 @@ All parsing runs locally with no network requests:
 | Droid / Copilot / Hermes / Grok (auto) | `~/.factory/sessions`, `~/.copilot/session-state/*/events.jsonl`, `~/.hermes`, `Grok Bot` |
 | ChatGPT / Claude.ai | `--zip <export.zip>` (`conversations.json` & split `conversations-*.json`) |
 
-Antigravity uses a 3-tier fallback deduplicated by UUID: `transcript.jsonl` (exact `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, tools, lines written, MCP calls) → `conversations/*.db` (read-only SQLite + varint timestamps for older sessions) → `conversations/*.pb` (legacy count/date). API value is summed per response by model tier including cached reads at 10% input rate. A daily step-count diary is cached in `~/.antigravity-wrapped-diary.json`.
+Antigravity uses a 3-tier fallback deduplicated by UUID: `transcript.jsonl` (exact `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, tools, lines written, MCP calls) → `conversations/*.db` (read-only SQLite + varint timestamps for older sessions) → `conversations/*.pb` (legacy count/date). API value is summed per response by model tier using `prices.json` (auto-fetching unknown model IDs from LiteLLM once and caching them locally). A daily step-count diary is cached in `~/.antigravity-wrapped-diary.json`.
 
 ## Controls
 
