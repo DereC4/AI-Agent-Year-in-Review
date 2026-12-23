@@ -19,7 +19,7 @@ body{background:#09090b;color:#fff;font-family:system-ui,-apple-system,sans-seri
 @keyframes prog{from{width:0}to{width:100%}}
 .ctrl{position:absolute;top:8px;right:12px;z-index:20;display:flex;gap:6px}
 .ctrl button{background:#0005;border:1px solid #fff3;color:#fff;width:26px;height:26px;border-radius:50%;font-size:10px;cursor:pointer;display:grid;place-items:center}
-.slide{position:absolute;inset:0;padding:56px 32px 38px;display:none;flex-direction:column;justify-content:center;gap:16px;animation:in .35s ease}
+.slide{position:absolute;inset:0;padding:56px 32px 38px;display:none;flex-direction:column;justify-content:center;gap:15px;animation:in .35s ease}
 .slide.on{display:flex}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .tag{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.78;font-weight:700}
@@ -29,15 +29,15 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .sub{font-size:14px;line-height:1.45;opacity:.88}
 .list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
-.row span:first-child{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row span:first-child{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{flex:1;height:9px;background:#fff2;border-radius:99px;overflow:hidden}
 .fill{height:100%;background:#fff;border-radius:99px;transform-origin:left}
 .slide.on .fill{animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.hrs{display:flex;align-items:flex-end;gap:3px;height:78px;padding-top:6px}
+.hrs{display:flex;align-items:flex-end;gap:3px;height:74px;padding-top:6px}
 .hrs div,.wk div{flex:1;background:#fff4;border-radius:3px 3px 0 0;min-height:4px}
 .hrs div.pk,.wk div.pk{background:#1DB954}
-.wk{display:flex;align-items:flex-end;gap:6px;height:40px}
+.wk{display:flex;align-items:flex-end;gap:6px;height:38px}
 .wk-lbl{display:flex;gap:6px;font-size:10px;opacity:.65;text-align:center}
 .wk-lbl span{flex:1}
 .hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(16px,1fr));gap:4px}
@@ -48,6 +48,8 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .card{background:#0004;border:1px solid #fff2;border-radius:14px;padding:12px}
 .card b{display:block;font-size:21px;font-weight:900}
 .card small{font-size:11px;opacity:.75}
+.pack{position:relative;height:150px;z-index:20;cursor:pointer}
+.pcard{position:absolute;inset:0;background:#0006;border:1px solid #fff3;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .28s,opacity .28s}
 .quiz{display:flex;flex-direction:column;gap:8px;position:relative;z-index:20}
 .qbtn{background:#0005;border:1px solid #fff3;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:transform .18s,background .25s,border-color .25s}
 .qbtn:active{transform:scale(.97)}
@@ -63,7 +65,7 @@ h2{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .nav{position:absolute;inset:0;display:flex;z-index:10}
 .nav div{flex:1;cursor:pointer}
 .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;opacity:.55;z-index:12;pointer-events:none}
-canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
+canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g0{background:radial-gradient(circle at 20% 20%,#1DB954,#0d3b26 60%,#09090b)}
 .g1{background:radial-gradient(circle at 80% 15%,#0ea5e9,#0c4a6e 65%,#09090b)}
 .g2{background:radial-gradient(circle at 25% 75%,#a855f7,#3b0764 65%,#09090b)}
@@ -73,9 +75,10 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g6{background:radial-gradient(circle at 80% 75%,#f59e0b,#451a03 65%,#09090b)}
 .g7{background:radial-gradient(circle at 30% 30%,#06b6d4,#083344 65%,#09090b)}
 .g8{background:radial-gradient(circle at 70% 20%,#f43f5e,#4c0519 65%,#09090b)}
-.g9{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
-.g10{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
-@media print{body{background:#fff}.deck{box-shadow:none;width:420px;height:760px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.ctrl,.hint,.btns{display:none}}
+.g9{background:radial-gradient(circle at 40% 20%,#10b981,#064e3b 65%,#09090b)}
+.g10{background:radial-gradient(circle at 60% 75%,#eab308,#422006 65%,#09090b)}
+.g11{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
+@media print{body{background:#fff}.deck{box-shadow:none;width:480px;height:860px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.ctrl,.hint,.btns{display:none}}
 </style>
 </head>
 <body>
@@ -84,35 +87,43 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:15}
   <div class="ctrl"><button id="mute" title="Sound (M)">🔊</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
   <canvas id="fx"></canvas>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
-  <div class="hint">Tap left / right · Space/P pause</div>
+  <div class="hint">Tap left / right · Space/P pause · M mute</div>
 </div>
 <script>
 const D = {{DATA}};
+const L = {{LABELS}};
 const fmt = n => Number(n).toLocaleString();
 const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
 const maxTool = Math.max(1, D.top_tools[0]?.[1] || 1);
-const maxAi = Math.max(1, D.by_ai[0]?.[1] || 1);
 const maxExt = Math.max(1, D.top_exts[0]?.[1] || 1);
 const maxMo = Math.max(1, ...D.months.map(([,v]) => v));
+const maxAi = Math.max(1, D.by_ai[0]?.[1] || 1);
+const maxDom = Math.max(1, D.domains[0]?.[1] || 1);
 const maxHr = Math.max(1, ...D.hours);
 const maxWk = Math.max(1, ...D.weekdays);
 const maxDay = Math.max(1, ...D.daily.map(([,v]) => v));
 const pkWk = D.weekdays.indexOf(maxWk);
 const wDays = ["M","T","W","T","F","S","S"];
-const persona = D.night_pct >= 20 ? "Night-Owl Modsmith" : "Daylight Builder";
+const PERSONAS = ["Midnight Builder","Daylight Architect","Terminal Commander","Polyglot Tinkerer","Streak Machine","Prompt Minimalist","Marathon Runner","Subagent Maestro","Night-Owl Modsmith","Dawn Sprinter","Weekend Shipper","Deep Thinker","Refactor Monk","Bug Hunter","Script Alchemist","Cloud Wrangler","Rapid Prototyper","Silent Shipper","Tool Virtuoso","Chaos Tamer","Stack Whisperer","Flow State Legend","Systems Crafter","Zero-G Pilot","Prompt Poet","Cache Wizard","Pipeline Boss","Code Astronaut"];
+const pIdx = (D.peak_hour * 3 + D.streak + D.top_exts.length * 5 + (D.night_pct >= 20 ? 8 : 0) + (D.subagents > 3 ? 7 : 0)) % PERSONAS.length;
+const persona = PERSONAS[pIdx];
+const rel = D.turns_per_prompt >= 3 ? "Sparring Partners" : D.subagents >= 5 ? "Command & Crew" : D.streak >= 14 ? "Daily Co-Pilots" : "Weekend Jam";
+const avgH = Math.round(D.hours.reduce((a, v, i) => a + v * i, 0) / Math.max(1, D.hours.reduce((a, b) => a + b, 0)));
+const CITIES = ["Honolulu","Anchorage","San Francisco","Denver","Chicago","New York","São Paulo","Reykjavik","London","Berlin","Cairo","Dubai","Mumbai","Bangkok","Singapore","Tokyo","Sydney","Auckland"];
+const twinCity = CITIES[((avgH - 14 + 24) % 24) % CITIES.length];
 const qOpts = [Math.max(1, Math.round(D.est_hours * .5)), D.est_hours, Math.round(D.est_hours * 1.7)];
-const slides = [
-  `<div class="tag">Antigravity Wrapped · ${D.year}</div>
-   <h1>Your year in the agent seat.</h1>
+const rawSlides = [
+  `<div class="tag">${L.title} · ${D.year}</div>
+   <h1>${L.intro}</h1>
    <div class="big" data-n="${D.total_convos}">0</div>
-   <p class="sub">conversations from <b>${D.first_date}</b> to <b>${D.last_date}</b> · <b>${D.streak}-day</b> logged streak.</p>`,
+   <p class="sub">${D.first_date} – ${D.last_date} · <b>${D.streak}-day</b> streak · ${D.bg_sessions} background runs separated.</p>`,
   `<div class="tag">Your AI lineup</div>
    <h2>Top AI: ${D.by_ai[0]?.[0] || "Antigravity"}</h2>
    <div class="list">${D.by_ai.map(([ai,c,p]) => `<div class="row"><span>${ai}</span><div class="track"><div class="fill" style="width:${Math.round(100*c/maxAi)}%"></div></div><span>${fmt(c)} · ${fmt(p)}p</span></div>`).join("")}</div>
-   <p class="sub">${D.by_ai.length > 1 ? `<b>${D.crossovers}</b> crossover days using multiple AIs.` : "Solo driver · pass <code>--zip</code> or install Claude/Codex/Gemini CLI to blend more AIs."}</p>`,
-  `<div class="tag">Month by month</div>
+   <p class="sub">${D.by_ai.length > 1 ? `<b>${D.crossovers}</b> crossover days using multiple AIs.` : "Solo driver · pass --zip or install Claude/Codex/Gemini CLI/Cursor."}</p>`,
+  D.months.length ? `<div class="tag">Month by month</div>
    <h2>Peak month: ${D.months.reduce((a,b)=>b[1]>a[1]?b:a,["N/A",0])[0]}</h2>
-   <div class="list">${D.months.map(([m,v]) => `<div class="row"><span>${m} ${D.year}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxMo)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>`,
+   <div class="list">${D.months.map(([m,v]) => `<div class="row"><span>${m} ${D.year}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxMo)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>` : "",
   `<div class="tag">Quick quiz</div>
    <h2>How many active hours did you log?</h2>
    <div class="quiz" id="quiz">${qOpts.map(v => `<button class="qbtn" data-v="${v}">${v} hours</button>`).join("")}</div>
@@ -124,33 +135,43 @@ const slides = [
      <div class="card"><b>${D.in_kb} KB</b><small>Your prompts</small></div>
      <div class="card"><b>${D.out_kb} KB</b><small>Agent replies</small></div>
      <div class="card"><b>${D.think_kb} KB</b><small>Hidden reasoning</small></div>
-     <div class="card"><b>${D.artifacts}</b><small>Artifacts built</small></div>
+     <div class="card"><b>${D.top_models[0]?.[0] || "Gemini"}</b><small>Top model</small></div>
    </div>`,
-  `<div class="tag">Top toolkit</div>
+  D.top_projs.length ? `<div class="tag">Top projects pack</div>
+   <h2>Tap card to cycle top 5</h2>
+   <div class="pack" id="pack">${D.top_projs.map(([p,v], i) => `<div class="pcard" style="transform:translateY(${i*4}px) scale(${1-i*.03});z-index:${10-i}"><div class="tag">#${i+1} Workspace</div><h2>${p}</h2><small>${fmt(v)} file touches</small></div>`).join("")}</div>
+   <div class="list">${D.domains.slice(0,3).map(([d,v]) => `<div class="row"><span>${d}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxDom)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>` : "",
+  `<div class="tag">Toolkit & skills</div>
    <h2>${fmt(D.tool_calls)} tool calls</h2>
-   <div class="list">${D.top_tools.map(([k,v]) => `<div class="row"><span>${k}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxTool)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>`,
+   <div class="list">${D.top_tools.map(([k,v]) => `<div class="row"><span>${k}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxTool)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>
+   ${D.top_skills.length ? `<div class="chips">${D.top_skills.map(([s,v]) => `<span class="chip">${s} · ${v}</span>`).join("")}</div>` : ""}`,
   `<div class="tag">Language & terminal DNA</div>
    <h2>What you built & ran</h2>
    <div class="list">${D.top_exts.map(([k,v]) => `<div class="row"><span>${k}</span><div class="track"><div class="fill" style="width:${Math.round(100*v/maxExt)}%"></div></div><span>${fmt(v)}</span></div>`).join("")}</div>
    <div class="chips">${D.top_cmds.map(([c,v]) => `<span class="chip">${c} · ${v}</span>`).join("")}</div>`,
-  `<div class="tag">Clock & grind</div>
-   <h2>Peak: ${hr(D.peak_hour)} · ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][pkWk]}</h2>
+  `<div class="tag">Clock & twin city</div>
+   <h2>Peak: ${hr(D.peak_hour)} · ${twinCity}</h2>
    <div class="hrs">${D.hours.map((v,i) => `<div class="${i===D.peak_hour?"pk":""}" style="height:${Math.max(5,Math.round(100*v/maxHr))}%" title="${hr(i)}: ${v}"></div>`).join("")}</div>
    <div class="wk">${D.weekdays.map((v,i) => `<div class="${i===pkWk?"pk":""}" style="height:${Math.max(8,Math.round(100*v/maxWk))}%"></div>`).join("")}</div>
    <div class="wk-lbl">${wDays.map(d => `<span>${d}</span>`).join("")}</div>
    <div class="hm">${D.daily.map(([d,v]) => `<i style="opacity:${(0.2 + 0.8 * v / maxDay).toFixed(2)}" title="${d}: ${v} steps"></i>`).join("")}</div>
    <p class="sub"><b>${D.night_pct}%</b> 12–5 AM · <b>${D.turns_per_prompt}×</b> turns/prompt · <b>${D.err_pct}%</b> error rate</p>`,
-  `<div class="tag">AIs hiring AIs</div>
-   <h2>Delegation & background ops</h2>
-   <div class="grid">${D.delegations.map(([k,v]) => `<div class="card"><b>${fmt(v)}</b><small>${k}</small></div>`).join("")}</div>
-   <p class="sub">Top words: ${D.top_words.slice(0,5).map(([w]) => w).join(" · ")}</p>`,
+  (D.media_cnt || D.swear_cnt) ? `<div class="tag">Unlocked chapters</div>
+   <h2>The unspoken moments</h2>
+   <div class="grid">
+     <div class="card"><b>${D.media_cnt}</b><small>Screenshots & media sent</small></div>
+     <div class="card"><b>${D.swear_cnt}</b><small>Frustration spikes</small></div>
+     <div class="card"><b>${D.subagents}</b><small>Subagents hired</small></div>
+     <div class="card"><b>${D.artifacts}</b><small>Artifacts saved</small></div>
+   </div>
+   <p class="sub">Relationship dynamic: <b>${rel}</b></p>` : "",
   `<div class="tag">The receipts</div>
    <h2>First logged · ${D.first_prompt[0]}</h2>
    <div class="quote">"${D.first_prompt[1].replace(/</g,"&lt;")}"</div>
    <h2>Longest run · ${fmt(D.longest[0])} steps</h2>
    <div class="quote">"${D.longest[1].replace(/</g,"&lt;")}"</div>
    <p class="sub">Catchphrases: ${D.phrases.map(([p,c]) => `"${p}" (${c}×)`).join(" · ")}</p>`,
-  `<div class="tag">2026 Archetype</div>
+  `<div class="tag">${D.year} Archetype · ${rel}</div>
    <h1>${persona}</h1>
    <div class="grid">
      <div class="card"><b>${fmt(D.total_convos)}</b><small>Conversations</small></div>
@@ -159,15 +180,16 @@ const slides = [
      <div class="card"><b>$${D.api_cost}</b><small>Est. API value</small></div>
    </div>
    <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b> · ${D.streak}d streak</p>
-   <div class="btns"><button class="btn" id="copy">Copy summary</button><button class="btn" id="png">Save PNG</button><button class="btn" id="prt">Print</button><div class="sw" id="sw"></div></div>`
+   <div class="btns"><button class="btn" id="copy">Copy</button><button class="btn" id="png">Story PNG</button><button class="btn" id="prt">Print</button><div class="sw" id="sw"></div></div>`
 ];
+const slides = rawSlides.filter(Boolean);
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
 let ac, muted = false;
 const chime = i => {
   if (muted) return;
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === "suspended") ac.resume().catch(() => {});
-  const f = [261.6,293.7,329.6,349.2,392,440,493.9,523.3,587.3,659.3][i % 10];
+  const f = [261.6,293.7,329.6,349.2,392,440,493.9,523.3,587.3,659.3,698.5,784][i % 12];
   [f, f * 1.5].forEach((freq, k) => {
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = k ? "triangle" : "sine"; o.frequency.value = freq;
@@ -178,7 +200,7 @@ const chime = i => {
 };
 slides.forEach((h, i) => {
   const b = document.createElement("div"); b.className = "bar"; b.innerHTML = "<i></i>"; bars.appendChild(b);
-  const s = document.createElement("div"); s.className = `slide g${i}`; s.innerHTML = h; deck.appendChild(s);
+  const s = document.createElement("div"); s.className = `slide g${i % 12}`; s.innerHTML = h; deck.appendChild(s);
 });
 let idx = 0, paused = false, timer;
 const resetTimer = () => {
@@ -236,6 +258,20 @@ const togglePause = () => {
   pauseBtn.textContent = paused ? "▶" : "❚❚";
   resetTimer();
 };
+const pack = document.getElementById("pack");
+if (pack) {
+  let pi = 0;
+  pack.onclick = e => {
+    e.stopPropagation();
+    const cs = [...pack.querySelectorAll(".pcard")];
+    pi = (pi + 1) % cs.length;
+    cs.forEach((c, i) => {
+      const o = (i - pi + cs.length) % cs.length;
+      c.style.transform = `translateY(${o*4}px) scale(${1-o*.03})`;
+      c.style.zIndex = cs.length - o;
+    });
+  };
+}
 document.querySelectorAll(".qbtn").forEach(b => b.onclick = e => {
   e.stopPropagation();
   const v = +b.dataset.v;
@@ -251,9 +287,9 @@ document.getElementById("prev").onclick = () => show(idx - 1);
 document.getElementById("next").onclick = () => show(idx + 1);
 document.getElementById("copy").onclick = e => {
   e.stopPropagation();
-  navigator.clipboard.writeText(`Antigravity Wrapped ${D.year}: ${persona} | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens (~$${D.api_cost}) | ${D.streak}d streak`);
+  navigator.clipboard.writeText(`Antigravity Wrapped ${D.year}: ${persona} (${rel}) | ${D.total_convos} convos | ${D.prompts} prompts | ${D.tool_calls} tool calls | ${D.tokens_k}K tokens (~$${D.api_cost}) | ${D.streak}d streak`);
   e.target.textContent = "Copied!";
-  setTimeout(() => e.target.textContent = "Copy summary", 1500);
+  setTimeout(() => e.target.textContent = "Copy", 1500);
 };
 document.getElementById("prt").onclick = e => { e.stopPropagation(); window.print(); };
 let themeIdx = 0;
@@ -261,7 +297,7 @@ const cols = [["#1DB954","#8b5cf6"],["#8b5cf6","#ec4899"],["#f59e0b","#ef4444"],
 cols.forEach(([c1,c2], k) => {
   const dot = document.createElement("i");
   dot.style.background = c1;
-  dot.onclick = e => { e.stopPropagation(); themeIdx = k; document.querySelector(".slide.g10").style.background = `linear-gradient(155deg,${c1} 0%,#121212 50%,${c2} 100%)`; };
+  dot.onclick = e => { e.stopPropagation(); themeIdx = k; document.querySelector(".slide:last-child").style.background = `linear-gradient(155deg,${c1} 0%,#121212 50%,${c2} 100%)`; };
   document.getElementById("sw").appendChild(dot);
 });
 document.getElementById("png").onclick = e => {
@@ -271,7 +307,7 @@ document.getElementById("png").onclick = e => {
   const g = x.createLinearGradient(0, 0, 1080, 1920);
   g.addColorStop(0, c1); g.addColorStop(.5, "#121212"); g.addColorStop(1, c2);
   x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-  x.fillStyle = "rgba(255,255,255,.75)"; x.font = "700 32px system-ui"; x.fillText(`${D.year} ARCHETYPE`, 90, 340);
+  x.fillStyle = "rgba(255,255,255,.75)"; x.font = "700 32px system-ui"; x.fillText(`${D.year} ARCHETYPE · ${rel.toUpperCase()}`, 90, 340);
   x.fillStyle = "#fff"; x.font = "900 104px system-ui";
   persona.split(" ").forEach((w, i) => x.fillText(w, 90, 460 + i * 114));
   const cards = [[fmt(D.total_convos),"Conversations"],[fmt(D.prompts),"Prompts"],[fmt(D.tool_calls),"Tool calls"],["$" + D.api_cost,"Est. API value"]];
@@ -299,5 +335,12 @@ show(0);
 </html>
 """
 
-def render(data):
-    return HTML.replace("{{YEAR}}", str(data["year"])).replace("{{DATA}}", json.dumps(data))
+I18N = {
+    "en": {"title": "Antigravity Wrapped", "intro": "Your year in the agent seat."},
+    "es": {"title": "Antigravity Wrapped", "intro": "Tu año con el agente."},
+    "zh": {"title": "Antigravity 年度总结", "intro": "你的 AI 编程年度回顾。"},
+}
+
+def render(data, lang="en"):
+    lbl = I18N.get(lang, I18N["en"])
+    return HTML.replace("{{YEAR}}", str(data["year"])).replace("{{DATA}}", json.dumps(data)).replace("{{LABELS}}", json.dumps(lbl))
