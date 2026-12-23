@@ -4,6 +4,8 @@ BRAIN = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity", "brain")
 STOP = set("the a an to and or of in is it for on with you my me i this that be are was do if we as at by from your can not have just so but all what how about out up when get one like make use want need would could should https http com www".split())
 SWEARS = re.compile(r"\b(fuck|shit|damn|hell|wtf|crap|broken|stupid|useless|ugh|annoying|bruh)\b", re.I)
 PRICES = {"gemini": (1.25, 5.0), "claude": (3.0, 15.0), "opus": (15.0, 75.0), "gpt": (2.5, 10.0), "o1": (15.0, 60.0), "o3": (10.0, 40.0), "codex": (1.5, 6.0)}
+DOMAINS = {"Minecraft": ("minecraft", "fabric", "spigot", "paper", "mod", "gradle", "nbt", "coreprotect"), "Systems & CLI": ("python", "powershell", "bash", "ssh", "plink", "git", "script", "docker"), "Web & UI": ("html", "css", "react", "next", "node", "browser", "svg", "canvas"), "Server Ops": ("server", "pelican", "restic", "backup", "sqlite", "log", "port")}
+CODENAMES = ["Project Nebula", "Project Phoenix", "Project Orbit", "Project Quasar", "Project Pulsar"]
 
 def _proj(path):
     parts = [p for p in re.split(r"[/\\]+", path.strip("\"'")) if p and ":" not in p]
@@ -14,7 +16,7 @@ def _proj(path):
                 return parts[i + 1]
     return parts[-2] if len(parts) >= 2 else ""
 
-def collect(year=2026, zip_paths=()):
+def collect(year=2026, zip_paths=(), anon=False):
     dirs = [d for d in glob.glob(os.path.join(BRAIN, "*")) if os.path.isdir(d) and os.path.basename(d) != "tempmediaStorage"]
     y_dirs = [d for d in dirs if datetime.datetime.fromtimestamp(os.path.getmtime(d)).year == year]
     mtimes = [datetime.datetime.fromtimestamp(os.path.getmtime(d)) for d in y_dirs]
@@ -71,7 +73,7 @@ def collect(year=2026, zip_paths=()):
                         swear_cnt += sw
                         if dt:
                             swears_by_day[dt.strftime("%Y-%m-%d")] += sw
-                    for sc in re.findall(r"(?:^|\s)(/[a-zA-Z0-9_-]{2,})", clean):
+                    for sc in re.findall(r"(?:^|\s)(/[a-z][a-z0-9_-]{2,})", clean):
                         skills[sc] += 1
                     if clean:
                         snip = re.sub(r"\s+", " ", clean)[:72]
@@ -155,9 +157,26 @@ def collect(year=2026, zip_paths=()):
     api_cost = round(((in_c / 4) * in_r + ((out_c + think_c) / 4) * out_r) / 1_000_000, 2)
     by_ai = sorted([[ai, len(sids), ai_prompts[ai]] for ai, sids in ai_sessions.items()], key=lambda x: x[1] + x[2], reverse=True)
     tool_calls = sum(tools.values())
+    domains = sorted([[d, sum(words[k] for k in ks)] for d, ks in DOMAINS.items()], key=lambda x: x[1], reverse=True)
+    top_projs = projs.most_common(5)
+    if anon:
+        top_projs = [(CODENAMES[i % len(CODENAMES)], v) for i, (_, v) in enumerate(top_projs)]
+        first_prompt = (first_ever[0].strftime("%b %d"), "[redacted]") if first_ever else ("N/A", "")
+        longest = (longest[0], "[redacted]")
+    else:
+        first_prompt = (first_ever[0].strftime("%b %d"), first_ever[1]) if first_ever else ("N/A", "")
+    diary_path = os.path.join(os.path.expanduser("~"), ".antigravity-wrapped-diary.json")
+    try:
+        diary = json.load(open(diary_path, "r", encoding="utf-8")) if os.path.exists(diary_path) else {}
+        diary.update({d: v for d, v in days.items()})
+        json.dump(diary, open(diary_path, "w", encoding="utf-8"))
+    except Exception:
+        pass
     return {
         "year": year,
+        "anon": anon,
         "total_convos": sum(len(s) for s in ai_sessions.values()),
+        "bg_sessions": sum(1 for d in y_dirs if not os.path.exists(os.path.join(d, ".system_generated", "logs", "transcript.jsonl"))),
         "by_ai": by_ai,
         "crossovers": sum(1 for v in day_ais.values() if len(v) > 1),
         "transcript_convos": len(files),
@@ -165,7 +184,7 @@ def collect(year=2026, zip_paths=()):
         "months": [(m, months[m]) for m in month_order],
         "first_date": min(mtimes).strftime("%b %d") if mtimes else "N/A",
         "last_date": max(mtimes).strftime("%b %d") if mtimes else "N/A",
-        "first_prompt": (first_ever[0].strftime("%b %d"), first_ever[1]) if first_ever else ("N/A", ""),
+        "first_prompt": first_prompt,
         "prompts": prompts,
         "responses": responses,
         "tool_calls": tool_calls,
@@ -178,9 +197,10 @@ def collect(year=2026, zip_paths=()):
         "top_tools": tools.most_common(6),
         "top_exts": exts.most_common(6),
         "top_cmds": cmds.most_common(6),
-        "top_projs": projs.most_common(5),
+        "top_projs": top_projs,
         "top_skills": skills.most_common(5),
         "top_models": models.most_common(4),
+        "domains": domains,
         "in_kb": round(in_c / 1024),
         "out_kb": round(out_c / 1024),
         "think_kb": round(think_c / 1024),
