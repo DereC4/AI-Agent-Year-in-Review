@@ -10,7 +10,7 @@ HTML = """<!DOCTYPE html>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#09090b;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100vh;display:grid;place-items:center;overflow:hidden;user-select:none}
 .deck{position:relative;width:min(480px,96vw);height:min(860px,94vh);border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #000a;background:#111}
-.bars{position:absolute;top:14px;left:14px;right:82px;display:flex;gap:4px;z-index:20}
+.bars{position:absolute;top:14px;left:14px;right:142px;display:flex;gap:4px;z-index:20}
 .bar{flex:1;height:3px;background:#fff3;border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#fff}
 .bar.done i{width:100%}
@@ -78,13 +78,16 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:15}
 .g9{background:radial-gradient(circle at 40% 20%,#10b981,#064e3b 65%,#09090b)}
 .g10{background:radial-gradient(circle at 60% 75%,#eab308,#422006 65%,#09090b)}
 .g11{background:linear-gradient(155deg,#1DB954 0%,#121212 48%,#8b5cf6 100%)}
+.deck.dash{width:min(1100px,96vw);height:92vh;overflow-y:auto;padding:54px 20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.deck.dash .bars,.deck.dash .nav,.deck.dash .hint,.deck.dash canvas#fx{display:none}
+.deck.dash .slide{position:relative;display:flex;min-height:360px;border-radius:18px;padding:24px;animation:none}
 @media print{body{background:#fff}.deck{box-shadow:none;width:480px;height:860px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bars,.ctrl,.hint,.btns{display:none}}
 </style>
 </head>
 <body>
 <div class="deck" id="deck">
   <div class="bars" id="bars"></div>
-  <div class="ctrl"><button id="mute" title="Sound (M)">🔊</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
+  <div class="ctrl"><button id="thm" title="Theme (T)">🎨</button><button id="dash" title="Dashboard (D)">⊞</button><button id="mute" title="Sound (M)">🔊</button><button id="pause" title="Pause (Space/P)">❚❚</button></div>
   <canvas id="fx"></canvas>
   <div class="nav"><div id="prev"></div><div id="next"></div></div>
   <div class="hint">Tap left / right · Space/P pause · M mute</div>
@@ -180,7 +183,7 @@ const rawSlides = [
      <div class="card"><b>$${D.api_cost}</b><small>Est. API value</small></div>
    </div>
    <p class="sub">Top tool: <b>${D.top_tools[0]?.[0] || "N/A"}</b> · Top ext: <b>${D.top_exts[0]?.[0] || "N/A"}</b> · ${D.streak}d streak</p>
-   <div class="btns"><button class="btn" id="copy">Copy</button><button class="btn" id="png">Story PNG</button><button class="btn" id="prt">Print</button><div class="sw" id="sw"></div></div>`
+   <div class="btns"><button class="btn" id="copy">Copy</button><button class="btn" id="png">Story PNG</button><button class="btn" id="sq">Square PNG</button><button class="btn" id="prt">Print</button><div class="sw" id="sw"></div></div>`
 ];
 const slides = rawSlides.filter(Boolean);
 const deck = document.getElementById("deck"), bars = document.getElementById("bars"), pauseBtn = document.getElementById("pause"), muteBtn = document.getElementById("mute");
@@ -294,40 +297,52 @@ document.getElementById("copy").onclick = e => {
 document.getElementById("prt").onclick = e => { e.stopPropagation(); window.print(); };
 let themeIdx = 0;
 const cols = [["#1DB954","#8b5cf6"],["#8b5cf6","#ec4899"],["#f59e0b","#ef4444"],["#06b6d4","#3b82f6"]];
-cols.forEach(([c1,c2], k) => {
+const applyTheme = k => {
+  themeIdx = k % cols.length;
+  const [c1, c2] = cols[themeIdx];
+  document.querySelectorAll(".slide").forEach((s, i) => {
+    s.style.background = `radial-gradient(circle at ${(i*37)%80+10}% ${(i*53)%70+15}%,${i%2?c2:c1},#121212 70%,#09090b)`;
+  });
+};
+cols.forEach(([c1], k) => {
   const dot = document.createElement("i");
   dot.style.background = c1;
-  dot.onclick = e => { e.stopPropagation(); themeIdx = k; document.querySelector(".slide:last-child").style.background = `linear-gradient(155deg,${c1} 0%,#121212 50%,${c2} 100%)`; };
+  dot.onclick = e => { e.stopPropagation(); applyTheme(k); };
   document.getElementById("sw").appendChild(dot);
 });
-document.getElementById("png").onclick = e => {
-  e.stopPropagation();
-  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920;
-  const x = cv.getContext("2d"), [c1, c2] = cols[themeIdx];
-  const g = x.createLinearGradient(0, 0, 1080, 1920);
+document.getElementById("thm").onclick = e => { e.stopPropagation(); applyTheme(themeIdx + 1); };
+document.getElementById("dash").onclick = e => { e.stopPropagation(); deck.classList.toggle("dash"); };
+const exportPng = (w, h) => {
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const x = cv.getContext("2d"), [c1, c2] = cols[themeIdx], s = h === 1080 ? .68 : 1;
+  const g = x.createLinearGradient(0, 0, w, h);
   g.addColorStop(0, c1); g.addColorStop(.5, "#121212"); g.addColorStop(1, c2);
-  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-  x.fillStyle = "rgba(255,255,255,.75)"; x.font = "700 32px system-ui"; x.fillText(`${D.year} ARCHETYPE · ${rel.toUpperCase()}`, 90, 340);
-  x.fillStyle = "#fff"; x.font = "900 104px system-ui";
-  persona.split(" ").forEach((w, i) => x.fillText(w, 90, 460 + i * 114));
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = "rgba(255,255,255,.75)"; x.font = `700 ${Math.round(32*s)}px system-ui`; x.fillText(`${D.year} ARCHETYPE · ${rel.toUpperCase()}`, 80, Math.round(280*s));
+  x.fillStyle = "#fff"; x.font = `900 ${Math.round(98*s)}px system-ui`;
+  persona.split(" ").forEach((wd, i) => x.fillText(wd, 80, Math.round((390 + i * 106)*s)));
   const cards = [[fmt(D.total_convos),"Conversations"],[fmt(D.prompts),"Prompts"],[fmt(D.tool_calls),"Tool calls"],["$" + D.api_cost,"Est. API value"]];
   cards.forEach(([v, lbl], i) => {
-    const cx = 90 + (i % 2) * 465, cy = 760 + Math.floor(i / 2) * 250;
-    x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.roundRect(cx, cy, 435, 220, 32); x.fill();
+    const cx = 80 + (i % 2) * (w === 1080 ? 465 : 465), cy = Math.round((680 + Math.floor(i / 2) * 240)*s);
+    x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.roundRect(cx, cy, 435, Math.round(210*s), 28); x.fill();
     x.strokeStyle = "rgba(255,255,255,.2)"; x.lineWidth = 3; x.stroke();
-    x.fillStyle = "#fff"; x.font = "900 68px system-ui"; x.fillText(v, cx + 36, cy + 115);
-    x.fillStyle = "rgba(255,255,255,.75)"; x.font = "600 30px system-ui"; x.fillText(lbl, cx + 36, cy + 170);
+    x.fillStyle = "#fff"; x.font = `900 ${Math.round(64*s)}px system-ui`; x.fillText(v, cx + 32, cy + Math.round(108*s));
+    x.fillStyle = "rgba(255,255,255,.75)"; x.font = `600 ${Math.round(28*s)}px system-ui`; x.fillText(lbl, cx + 32, cy + Math.round(160*s));
   });
-  x.fillStyle = "rgba(255,255,255,.9)"; x.font = "600 36px system-ui";
-  x.fillText(`Top tool: ${D.top_tools[0]?.[0] || "N/A"}  ·  Top ext: ${D.top_exts[0]?.[0] || "N/A"}  ·  ${D.streak}d streak`, 90, 1340);
-  x.fillStyle = "rgba(255,255,255,.5)"; x.font = "700 28px system-ui"; x.fillText("ANTIGRAVITY WRAPPED", 90, 1800);
-  const a = document.createElement("a"); a.download = `antigravity-wrapped-${D.year}.png`; a.href = cv.toDataURL("image/png"); a.click();
+  x.fillStyle = "rgba(255,255,255,.9)"; x.font = `600 ${Math.round(32*s)}px system-ui`;
+  x.fillText(`Top tool: ${D.top_tools[0]?.[0] || "N/A"}  ·  Top ext: ${D.top_exts[0]?.[0] || "N/A"}  ·  ${D.streak}d streak`, 80, Math.round(1260*s));
+  x.fillStyle = "rgba(255,255,255,.5)"; x.font = `700 ${Math.round(26*s)}px system-ui`; x.fillText("ANTIGRAVITY WRAPPED", 80, h - 80);
+  const a = document.createElement("a"); a.download = `antigravity-wrapped-${D.year}-${w}x${h}.png`; a.href = cv.toDataURL("image/png"); a.click();
 };
+document.getElementById("png").onclick = e => { e.stopPropagation(); exportPng(1080, 1920); };
+document.getElementById("sq").onclick = e => { e.stopPropagation(); exportPng(1080, 1080); };
 onkeydown = e => {
   if (e.key === "ArrowRight") show(idx + 1);
   if (e.key === "ArrowLeft") show(idx - 1);
   if (e.key === " " || e.key.toLowerCase() === "p") { e.preventDefault(); togglePause(); }
   if (e.key.toLowerCase() === "m") muteBtn.click();
+  if (e.key.toLowerCase() === "t") applyTheme(themeIdx + 1);
+  if (e.key.toLowerCase() === "d") deck.classList.toggle("dash");
 };
 show(0);
 </script>
