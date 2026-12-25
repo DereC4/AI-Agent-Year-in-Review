@@ -4,7 +4,7 @@ Local-first, zero-dependency year-in-review generator for Antigravity and other 
 
 ## Requirements
 
-- Python 3.10+ (standard library only, no `pip install` needed)
+- Python 3.10+ (standard library only, no `pip install` needed; optional `ffmpeg` for `--video`)
 
 ## Usage
 
@@ -19,42 +19,40 @@ python wrapped.py
 | `-o`, `--out` | `wrapped.html` | Output HTML file path |
 | `-y`, `--year` | `2026` | Calendar year to filter logs by |
 | `-z`, `--zip` | none | ChatGPT or Claude.ai data export `.zip` (repeatable) |
-
-Examples:
-
-```powershell
-python wrapped.py --year 2026 --out my-wrapped.html
-python wrapped.py --zip ~/Downloads/chatgpt-export.zip --zip ~/Downloads/claude-export.zip
-```
+| `-l`, `--lang` | `en` | UI language (`en`, `es`, `zh`) |
+| `--anon` | off | Mask project names with codenames and redact prompt receipts |
+| `--json` | off | Print summary JSON to stdout instead of generating HTML |
+| `--cli` | off | Print an ANSI-colored slideshow directly in the terminal |
+| `--video` | off | Render `wrapped.mp4` via `ffmpeg` if installed |
 
 ## Data Sources
 
 All parsing runs locally with no network requests:
 
-| Source | Path / Input | What is read |
-|---|---|---|
-| Antigravity (default) | `~/.gemini/antigravity/brain` | Folder mtimes, `*.md` artifacts, `.system_generated/logs/transcript.jsonl` |
-| Claude Code (auto) | `~/.claude/projects/*/*.jsonl` | User/assistant messages and timestamps |
-| Codex (auto) | `~/.codex/sessions/**/*.jsonl` | User/assistant payloads and timestamps |
-| Gemini CLI (auto) | `~/.gemini/tmp/*/chats/*.json` | Chat messages and timestamps |
-| ChatGPT / Claude.ai | `--zip <export.zip>` | `conversations.json` read directly from the archive |
+| Source | Path / Input |
+|---|---|
+| Antigravity (default) | `~/.gemini/antigravity/brain` |
+| Claude Code (auto) | `$CLAUDE_CONFIG_DIR` or `~/.claude/projects/*/*.jsonl` |
+| Codex (auto) | `$CODEX_HOME` or `~/.codex/sessions/**/*.jsonl` |
+| Gemini CLI (auto) | `~/.gemini/tmp/*/chats/*.json` |
+| Cursor (auto) | `~/AppData/Roaming/Cursor/User/globalStorage/state.vscdb` |
+| OpenCode / Droid / Copilot (auto) | `~/.local/share/opencode`, `~/.factory/sessions`, `~/.copilot` |
+| ChatGPT / Claude.ai | `--zip <export.zip>` (`conversations.json` read in-memory) |
+
+A daily step-count diary is also cached in `~/.antigravity-wrapped-diary.json` so rotated logs are preserved across years.
 
 ## Controls
 
-- **Navigate:** Click left/right side of the card, or press `ArrowLeft` / `ArrowRight`
-- **Pause / Resume:** `Space`, `P`, top-right `❚❚` button, or press-and-hold on the card
-- **Audio:** `M` or top-right `🔊` button (Web Audio synth chime, unmuted by default)
-- **Export (final slide):** `Copy summary`, `Save PNG` (`1080x1920` canvas export), `Print`, and 4 theme color swatches
+- **Navigate:** Click left/right side of the card, or `ArrowLeft` / `ArrowRight`
+- **Pause / Resume:** `Space`, `P`, `❚❚`, or press-and-hold on the card
+- **Audio:** `M` or `🔊` (Web Audio synth chime, unmuted by default)
+- **Theme:** `T`, `🎨`, or the 4 color dots (switches the entire deck palette)
+- **Dashboard View:** `D` or `⊞` (toggles between Story mode and full Dashboard grid)
+- **Export (final slide):** `Copy`, `Story PNG` (`1080x1920`), `Square PNG` (`1080x1080`), `Print`
 
 ## Project Structure
 
-- `wrapped.py` — CLI entry point
-- `stats.py` — Brain directory scanner, transcript parser, streak/pacing/token/cost aggregation
-- `adapters.py` — Normalized log readers for Claude Code, Codex, Gemini CLI, and export zips
-- `template.py` — Self-contained HTML/CSS/JS story renderer
-
-## Privacy
-
-- Nothing is uploaded or sent over the network; all stats are baked as JSON into `wrapped.html`.
-- `wrapped.html` is listed in `.gitignore`.
-- If sharing `wrapped.html` publicly, note that the **Receipts** slide displays short snippets of your earliest and longest session prompts (the `Save PNG` card omits all prompts).
+- `wrapped.py` — CLI entry point (`HTML`, `--cli`, `--json`, `--video`)
+- `stats.py` — Brain scanner, transcript parser, projects/skills/domains/diary aggregation
+- `adapters.py` — Normalized readers for Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Droid, Copilot, and export zips
+- `template.py` — Self-contained HTML/CSS/JS story & dashboard renderer
